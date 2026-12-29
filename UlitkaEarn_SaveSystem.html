@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>UlitkaEarn — Тапай и донать в War Thunder!</title>
+<style>
+  * { box-sizing: border-box; font-family: "Tahoma", "MS Sans Serif", Arial, sans-serif; font-size: 12px; }
+  body {
+    margin: 0; padding: 15px; background: #008080; color: #000;
+    display: flex; justify-content: center; align-items: flex-start; min-height: 100vh;
+  }
+  .win-window {
+    width: 1120px; min-height: 940px; background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #000; border-bottom: 2px solid #000;
+    box-shadow: 2px 2px 0 #000; display: flex; flex-direction: column;
+  }
+  .win-titlebar {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    color: #fff; font-weight: bold; padding: 4px 6px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .win-title-btns button {
+    width: 18px; height: 16px; background: #c0c0c0; border: 1px solid #000;
+    border-top-color: #fff; border-left-color: #fff; font-weight: bold;
+    line-height: 12px; padding: 0; cursor: pointer; margin-left: 2px;
+  }
+  .win-menubar {
+    padding: 3px 8px; border-bottom: 1px solid #808080;
+    display: flex; gap: 15px; background: #c0c0c0; align-items: center;
+  }
+  .win-menubar span { cursor: pointer; }
+  .win-menubar span:hover { text-decoration: underline; }
+  .win-btn {
+    background: #c0c0c0; border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #000; border-bottom: 2px solid #000;
+    padding: 4px 10px; cursor: pointer; font-weight: bold;
+  }
+  .win-btn:active {
+    border-top: 2px solid #000; border-left: 2px solid #000;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  }
+  .win-btn:disabled { color: #808080; cursor: not-allowed; }
+  .win-panel {
+    background: #c0c0c0; border-top: 2px solid #808080; border-left: 2px solid #808080;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff; padding: 8px;
+  }
+  .win-input {
+    background: #fff; border-top: 2px solid #808080; border-left: 2px solid #808080;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff; padding: 3px 5px;
+  }
+  .notice-bar {
+    background: #ffffe1; border: 1px solid #000; padding: 5px 8px; margin: 8px;
+  }
+  #screen-reg, #screen-queue { padding: 20px; margin: auto; width: 480px; }
+  #screen-main { display: none; flex-direction: column; flex: 1; padding: 8px; gap: 8px; }
+  .top-dashboard { display: flex; gap: 10px; }
+  .card-box {
+    width: 340px; background: linear-gradient(135deg, #1b2838, #2a475e); color: #fff;
+    padding: 12px; border: 2px solid #000; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .wallet-box { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .tabs-bar { display: flex; gap: 2px; border-bottom: 2px solid #fff; padding-top: 4px; flex-wrap: wrap; }
+  .tab-btn {
+    background: #c0c0c0; border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #000; border-bottom: none; padding: 5px 12px; cursor: pointer;
+  }
+  .tab-btn.active { background: #dcdcdc; font-weight: bold; margin-bottom: -2px; padding-bottom: 7px; }
+  .tab-content {
+    display: none; min-height: 520px; background: #dcdcdc; padding: 12px;
+    border-left: 2px solid #fff; border-right: 2px solid #000; border-bottom: 2px solid #000;
+  }
+  .tab-content.active { display: block; }
+  .tap-area {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    height: 480px; gap: 15px;
+  }
+  .big-tap-btn {
+    width: 240px; height: 110px; font-size: 16px; background: #d4d0c8;
+    border-top: 3px solid #fff; border-left: 3px solid #fff;
+    border-right: 3px solid #000; border-bottom: 3px solid #000; cursor: pointer; font-weight: bold;
+  }
+  .big-tap-btn:active {
+    border-top: 3px solid #000; border-left: 3px solid #000;
+    border-right: 3px solid #fff; border-bottom: 3px solid #fff;
+  }
+  .item-list { max-height: 480px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+  .item-row {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #fff; border: 1px solid #808080; padding: 7px 10px;
+  }
+  .badge-rank {
+    display: inline-block; background: #000080; color: #fff; padding: 1px 5px;
+    font-weight: bold; font-size: 11px; margin-right: 4px;
+  }
+  .badge-ach {
+    display: inline-block; background: #800000; color: #fff; padding: 1px 5px;
+    font-weight: bold; font-size: 11px; margin-right: 4px;
+  }
+  .badge-owned {
+    display: inline-block; background: #006400; color: #fff; padding: 1px 5px;
+    font-weight: bold; font-size: 11px; margin-left: 4px;
+  }
+  .badge-prem {
+    display: inline-block; background: #b8860b; color: #fff; padding: 1px 6px;
+    font-weight: bold; font-size: 11px; margin-left: 4px;
+  }
+  .net-console {
+    background: #000; color: #00ff00; font-family: "Courier New", monospace;
+    padding: 6px; height: 120px; overflow-y: auto; font-size: 11px;
+  }
+  .statusbar {
+    border-top: 1px solid #808080; padding: 3px 8px; display: flex;
+    justify-content: space-between; background: #c0c0c0;
+  }
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4);
+    justify-content: center; align-items: center; z-index: 999;
+  }
+  .modal-box {
+    width: 380px; background: #c0c0c0; border: 2px solid #000;
+    border-top-color: #fff; border-left-color: #fff;
+  }
+</style>
+</head>
+<body>
+
+<div class="win-window">
+  <div class="win-titlebar">
+    <span>UlitkaEarn — Тапай и донать в War Thunder!</span>
+    <div class="win-title-btns">
+      <button onclick="showMsg('Сворачивание недоступно в браузере.')">_</button>
+      <button onclick="showMsg('Окно уже развёрнуто.')">□</button>
+      <button onclick="resetGame()">✕</button>
+    </div>
+  </div>
+
+  <div class="win-menubar">
+    <span onclick="saveGame(true)"><b>Сохранить</b></span>
+    <span onclick="exportSave()">Экспорт кода</span>
+    <span onclick="importSave()">Импорт кода</span>
+    <span onclick="resetGame()" style="color:#800000;">Сброс прогресса</span>
+    <span onclick="toggleSound()">Звук: <b id="sound-state">ВКЛ</b></span>
+    <span onclick="showMsg('UlitkaEarn v2.7: Прогресс автоматически сохраняется в браузере каждые 5 секунд и при любом действии! Также доступен экспорт/импорт кода сохранения.')">Справка</span>
+    <span id="save-indicator" style="margin-left:auto; color:#006400; font-weight:bold;"></span>
+  </div>
+
+  <div class="notice-bar">
+    <b>Внимание!</b> Это шуточный ретро-симулятор. Никогда не вводите данные настоящих карт! Используйте вымышленные цифры или кнопку автозаполнения.
+  </div>
+
+  <!-- Регистрация -->
+  <div id="screen-reg" class="win-panel">
+    <h3 style="margin-top:0;">Регистрация бойца и виртуальной карты</h3>
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <label>Никнейм в War Thunder:<br><input id="reg-nick" class="win-input" style="width:100%" value="Player"></label>
+      <label>Владелец карты (латиницей):<br><input id="reg-holder" class="win-input" style="width:100%" value="IVAN IVANOV"></label>
+      <label>Номер фейк-карты (16 цифр):<br><input id="reg-card" class="win-input" style="width:100%" value="0000 0000 0000 0000"></label>
+      <div style="display:flex; gap:10px;">
+        <label style="flex:1">Срок (ММ/ГГ):<br><input id="reg-exp" class="win-input" style="width:100%" value="12/99"></label>
+        <label style="flex:1">CVC / Код:<br><input id="reg-cvc" class="win-input" style="width:100%" value="777"></label>
+      </div>
+      <div style="display:flex; justify-content:space-between; margin-top:8px;">
+        <button class="win-btn" onclick="fillFakeData()">Фейк-данные</button>
+        <button class="win-btn" onclick="importSave()">Загрузить код</button>
+        <button class="win-btn" onclick="startQueue()">Далее &gt;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Очередь -->
+  <div id="screen-queue" class="win-panel" style="display:none; text-align:center;">
+    <h3>Подключение к серверам Улитки</h3>
+    <p>Вы в очереди на регистрацию аккаунта...</p>
+    <p>Позиция в очереди: <b id="q-pos">3</b> | Осталось: <b id="q-sec">3.0</b> сек.</p>
+    <p style="color:#555;">Пожалуйста, не закрывайте окно программы.</p>
+  </div>
+
+  <!-- Основной экран -->
+  <div id="screen-main">
+    <div class="top-dashboard">
+      <div class="card-box">
+        <div style="display:flex; justify-content:space-between;">
+          <span><b>ULITKA BANK</b></span>
+          <span>CVC: ***</span>
+        </div>
+        <div style="margin: 10px 0;">
+          <div style="font-size:11px; opacity:0.8;">СЧЁТ КАРТЫ:</div>
+          <div style="font-size:18px; font-weight:bold; color:#7fff00;"><span id="ui-card-rub">0</span> РУБ.</div>
+        </div>
+        <div id="ui-card-num" style="letter-spacing:2px;">0000 0000 0000 0000</div>
+        <div style="display:flex; justify-content:space-between; margin-top:6px; font-size:11px;">
+          <span id="ui-card-holder">IVAN IVANOV</span>
+          <span>ГОДЕН ДО: <b id="ui-card-exp">12/99</b></span>
+        </div>
+      </div>
+
+      <div class="win-panel wallet-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            Аккаунт War Thunder: <b id="ui-nick">Player</b><br>
+            <span style="color:green;">● В сети</span> (Онлайн: 1 482)
+          </div>
+          <div style="text-align:right;">
+            Золотые Орлы: <b style="color:#b8860b;" id="ui-ge">0</b> ЗО | Премиум: <b id="ui-prem">0</b> дн. <span id="ui-prem-badge"></span><br>
+            Баланс Биржи: <b style="color:#000080;" id="ui-gjn">0.00</b> GJN
+          </div>
+        </div>
+        <hr style="width:100%; border:0; border-top:1px solid #808080;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div style="font-size:14px;">В кошельке: <b id="ui-wallet">0</b> ₽</div>
+          <button class="win-btn" onclick="withdrawToCard()">Вывести на карту ➔</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Вкладки -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" onclick="openTab('tab-tap', this)">Тапать</button>
+      <button class="tab-btn" onclick="openTab('tab-donate', this)">Донат</button>
+      <button class="tab-btn" onclick="openTab('tab-upgrade', this)">Прокачка</button>
+      <button class="tab-btn" onclick="openTab('tab-market', this)">Биржа (GJN)</button>
+      <button class="tab-btn" onclick="openTab('tab-ach', this)">Достижения (<span id="ui-ach-count">0</span>/12)</button>
+      <button class="tab-btn" onclick="openTab('tab-feed', this)">Лента игроков</button>
+      <button class="tab-btn" onclick="openTab('tab-hist', this)">История (<span id="ui-hist-count">0</span>)</button>
+    </div>
+
+    <!-- Тапать -->
+    <div id="tab-tap" class="tab-content active">
+      <div class="tap-area">
+        <button class="big-tap-btn" onclick="doTap()">ТАП-ТАП<br>[Нажми для майнинга]</button>
+        <div style="font-size:14px;">
+          Клик: <b>+ <span id="ui-click-pow">1</span></b> ₽ <span id="ui-tap-mult-info" style="color:#b8860b; font-weight:bold;"></span>
+          &nbsp;|&nbsp; Авто: <b>+ <span id="ui-auto-pow">0</span></b> ₽/с
+        </div>
+        <div id="ui-prem-hint" style="color:#444;">Купите Премиум-аккаунт во вкладке «Донат», чтобы получать в <b>2x раза больше</b> за каждый тап!</div>
+      </div>
+    </div>
+
+    <!-- Донат -->
+    <div id="tab-donate" class="tab-content">
+      <div class="win-panel" style="margin-bottom:8px; background:#fffdf0;">
+        <b>Бонус Премиум-аккаунта:</b> при наличии активных дней Премиума (<b>&gt; 0 дн.</b>) ваш доход за каждый клик автоматически умножается на <b>2x</b>!
+      </div>
+      <div class="item-list" id="donate-list" style="max-height:430px;"></div>
+    </div>
+
+    <!-- Прокачка -->
+    <div id="tab-upgrade" class="tab-content">
+      <div class="win-panel" style="margin-bottom:8px; background:#fffdf0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <b>Обмен Золотых Орлов на силу тапа (Курс: 10 ЗО = +1 ₽ к базовому клику):</b><br>
+          Доступно: <b style="color:#b8860b;" id="ui-ge-upg">0</b> ЗО &nbsp;|&nbsp;
+          Обменять: <input type="number" id="ge-to-tap-amt" class="win-input" style="width:75px;" value="50" min="10" step="10" oninput="updateGePreview()"> ЗО
+          ➔ <b style="color:green;">+<span id="ge-to-tap-gain">5</span> ₽/клик</b> <span style="color:#555;">(с Премиумом будет +<span id="ge-to-tap-gain-prem">10</span> ₽/клик!)</span>
+        </div>
+        <button class="win-btn" onclick="exchangeGeForTap()">Обменять ЗО на тапы</button>
+      </div>
+      <div class="item-list" id="upgrade-list" style="max-height:415px;"></div>
+    </div>
+
+    <!-- Биржа -->
+    <div id="tab-market" class="tab-content">
+      <div class="win-panel" style="margin-bottom:8px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+        <div>
+          <b>Купить GJN (110 ₽ = 1 GJN):</b><br>
+          <input type="number" id="buy-gjn-amt" class="win-input" style="width:70px;" value="10" min="1" oninput="updateExchangePreview()"> GJN
+          = <b id="buy-gjn-rub">1 100</b> ₽ (с карты)
+          <button class="win-btn" onclick="buyGjn()">Купить GJN</button>
+        </div>
+        <div>
+          <b>Вывод GJN на карту (1 GJN = 100 ₽):</b><br>
+          <input type="number" id="sell-gjn-amt" class="win-input" style="width:70px;" value="10" min="1" oninput="updateExchangePreview()"> GJN
+          = <b id="sell-gjn-rub">1 000</b> ₽ (на карту)
+          <button class="win-btn" onclick="sellGjnToCard()">Вывести ₽</button>
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px; display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+        <b>Фильтр:</b>
+        <button class="win-btn" onclick="setMarketFilter('all')">Все лоты</button>
+        <button class="win-btn" onclick="setMarketFilter('tank')">Танки (Биржа)</button>
+        <button class="win-btn" onclick="setMarketFilter('plane')">Самолёты (Биржа)</button>
+        <button class="win-btn" onclick="setMarketFilter('reward')">Наградные танки (I–V ранг)</button>
+        <button class="win-btn" onclick="setMarketFilter('owned')">Мои в ангаре (На продажу)</button>
+      </div>
+
+      <div class="item-list" id="market-list" style="max-height: 390px;"></div>
+    </div>
+
+    <!-- Достижения -->
+    <div id="tab-ach" class="tab-content">
+      <div style="margin-bottom:6px;"><b>За выполнение достижений выдаются танки I–V ранга!</b> Полученный танк сразу попадает в ангар — его можно оставить или продать на Бирже за GJN.</div>
+      <div class="item-list" id="ach-list" style="max-height: 455px;"></div>
+    </div>
+
+    <!-- Лента -->
+    <div id="tab-feed" class="tab-content">
+      <div class="item-list" id="feed-list"></div>
+    </div>
+
+    <!-- История -->
+    <div id="tab-hist" class="tab-content">
+      <div class="item-list" id="hist-list"></div>
+    </div>
+
+    <!-- Консоль -->
+    <div class="win-panel">
+      <div style="margin-bottom:4px;">● Трансляция операций в реальном времени (симуляция сети UlitkaNet)</div>
+      <div class="net-console" id="net-console">Операций пока нет.</div>
+    </div>
+
+    <div class="statusbar">
+      <span id="ui-status">Автосохранение включено.</span>
+      <span>Техники в ангаре: <b id="ui-hangar-count">0</b>/<span id="ui-hangar-total">28</span> (Биржа: <b id="ui-hangar-mkt">0</b>/16 | Награды: <b id="ui-hangar-rew">0</b>/12)</span>
+    </div>
+  </div>
+</div>
+
+<!-- Модальное окно -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-box">
+    <div class="win-titlebar">
+      <span>Сообщение</span>
+      <div class="win-title-btns"><button onclick="closeModal()">✕</button></div>
+    </div>
+    <div style="padding:15px; text-align:center;">
+      <p id="modal-text">Текст сообщения</p>
+      <button class="win-btn" onclick="closeModal()">ОК</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAVE_KEY = "UlitkaEarn_SaveData_v1";
+const GJN_BUY_RATE = 110;
+const GJN_SELL_RATE = 100;
+const MARKET_FEE = 0.85;
+const GE_PER_TAP_POINT = 10;
+
+const defaultState = {
+  registered: false,
+  nick: "Player",
+  holder: "IVAN IVANOV",
+  cardNum: "0000 0000 0000 0000",
+  exp: "12/99",
+  wallet: 0,
+  cardRub: 0,
+  gjn: 0,
+  ge: 0,
+  premDays: 0,
+  baseClickPow: 1,
+  autoPow: 0,
+  taps: 0,
+  totalEarned: 0,
+  totalDonatedRub: 0,
+  marketBoughtCount: 0,
+  marketSoldCount: 0,
+  sound: true,
+  marketFilter: "all",
+  ownedMarket: [],
+  unlockedRewards: [],
+  soldRewards: [],
+  unlockedAch: [],
+  history: [],
+  upgrades: { mouse: 0, hamster: 0, server: 0, datacenter: 0 }
+};
+
+let state = JSON.parse(JSON.stringify(defaultState));
+
+const donateItems = [
+  { id: "ge150", name: "150 Золотых Орлов", price: 99, ge: 150, prem: 0 },
+  { id: "prem7", name: "Премиум-аккаунт (7 дней) — 2x очки за тап!", price: 499, ge: 0, prem: 7 },
+  { id: "ge2500", name: "2 500 Золотых Орлов", price: 1399, ge: 2500, prem: 0 },
+  { id: "t55am", name: "Набор «Т-55АМ-1» (2 000 ЗО + 15 дн. Премиума 2x)", price: 3499, ge: 2000, prem: 15 }
+];
+
+const upgradeItems = [
+  { id: "mouse", name: "Усиленная мышка (+1 ₽/клик)", baseCost: 50, clickAdd: 1, autoAdd: 0 },
+  { id: "hamster", name: "Автокликер-хомяк (+2 ₽/с)", baseCost: 150, clickAdd: 0, autoAdd: 2 },
+  { id: "server", name: "Серверная стойка Улитки (+15 ₽/с)", baseCost: 1000, clickAdd: 0, autoAdd: 15 },
+  { id: "datacenter", name: "ЦОД на хомячьей тяге (+100 ₽/с)", baseCost: 6500, clickAdd: 0, autoAdd: 100 }
+];
+
+const marketItems = [
+  { id: "m_p40c", name: "P-40C (США, Самолёт)", type: "plane", rank: "II", price: 14.50 },
+  { id: "m_m8a1", name: "M8A1 GMC (США, Танк)", type: "tank", rank: "I", price: 18.00 },
+  { id: "m_t34e", name: "Т-34Э (СССР, Танк)", type: "tank", rank: "II", price: 24.00 },
+  { id: "m_f2g1", name: "F2G-1 Super Corsair (США, Самолёт)", type: "plane", rank: "IV", price: 29.50 },
+  { id: "m_cent5", name: "Centurion Mk.5/1 (Британия, Танк)", type: "tank", rank: "V", price: 42.00 },
+  { id: "m_t10a", name: "Т-10А (СССР, Танк)", type: "tank", rank: "V", price: 48.00 },
+  { id: "m_mig21pfm", name: "МиГ-21ПФМ (СССР, Самолёт)", type: "plane", rank: "VI", price: 55.00 },
+  { id: "m_ags", name: "AGS (США, Танк)", type: "tank", rank: "VI", price: 78.00 },
+  { id: "m_leo2av", name: "Leopard 2AV (Германия, Танк)", type: "tank", rank: "VI", price: 89.00 },
+  { id: "m_f4f_early", name: "F-4F Early (Германия, Самолёт)", type: "plane", rank: "VI", price: 115.00 },
+  { id: "m_t72m2", name: "T-72M2 Moderna (СССР, Танк)", type: "tank", rank: "VI", price: 165.00 },
+  { id: "m_merkava3d", name: "Merkava Mk.3D (США, Танк)", type: "tank", rank: "VII", price: 210.00 },
+  { id: "m_vt12", name: "VT1-2 (Германия, Танк)", type: "tank", rank: "VI", price: 320.00 },
+  { id: "m_obj279", name: "Объект 279 (СССР, Танк)", type: "tank", rank: "VI", price: 680.00 },
+  { id: "m_bi", name: "БИ (СССР, Ракетный истребитель)", type: "plane", rank: "V", price: 850.00 },
+  { id: "m_is7", name: "ИС-7 (СССР, Тяжёлый танк)", type: "tank", rank: "V", price: 1650.00 }
+];
+
+const achievements = [
+  {
+    id: "ach1", diff: "Лёгкое", title: "Первый клик в ангаре", desc: "Сделать 1 клик по кнопке майнинга.",
+    rewardTank: { id: "rew_t26e", name: "Т-26Э (СССР)", rank: "I", price: 12.00 },
+    check: () => state.taps >= 1
+  },
+  {
+    id: "ach2", diff: "Лёгкое", title: "Разминка пальцев", desc: "Сделать 50 кликов.",
+    rewardTank: { id: "rew_m2a4", name: "M2A4 (1st Arm.Div.) (США)", rank: "I", price: 14.00 },
+    check: () => state.taps >= 50
+  },
+  {
+    id: "ach3", diff: "Лёгкое", title: "Первая зарплата", desc: "Накопить 100 ₽ всего.",
+    rewardTank: { id: "rew_pzkpfw2", name: "Pz.Kpfw. II Ausf. C (DAK) (Германия)", rank: "I", price: 15.00 },
+    check: () => state.totalEarned >= 100
+  },
+  {
+    id: "ach4", diff: "Среднее", title: "Апгрейд рабочего места", desc: "Купить любое улучшение в «Прокачке».",
+    rewardTank: { id: "rew_t126", name: "Т-126 (СССР)", rank: "II", price: 22.00 },
+    check: () => (state.upgrades.mouse + state.upgrades.hamster + state.upgrades.server + state.upgrades.datacenter) >= 1
+  },
+  {
+    id: "ach5", diff: "Среднее", title: "Первый вывод", desc: "Вывести деньги на карту Ulitka Bank.",
+    rewardTank: { id: "rew_m4a5", name: "M4A5 Ram II (США)", rank: "II", price: 26.00 },
+    check: () => state.cardRub > 0 || state.totalDonatedRub > 0 || state.gjn > 0
+  },
+  {
+    id: "ach6", diff: "Среднее", title: "Донатер-новичок", desc: "Купить первый набор во вкладке «Донат».",
+    rewardTank: { id: "rew_pzkpfw3n", name: "Pz.Kpfw. III Ausf. N (Германия)", rank: "II", price: 28.00 },
+    check: () => state.totalDonatedRub > 0
+  },
+  {
+    id: "ach7", diff: "Сложное", title: "Трейдер Биржи", desc: "Купить первую единицу техники на Бирже.",
+    rewardTank: { id: "rew_kv1e", name: "КВ-1Э (СССР)", rank: "III", price: 45.00 },
+    check: () => state.marketBoughtCount >= 1
+  },
+  {
+    id: "ach8", diff: "Сложное", title: "Спекулянт", desc: "Продать любой танк или самолёт на Бирже.",
+    rewardTank: { id: "rew_tiger_porsche", name: "Pz.Bef.Wg.VI P (Германия)", rank: "IV", price: 65.00 },
+    check: () => state.marketSoldCount >= 1
+  },
+  {
+    id: "ach9", diff: "Сложное", title: "Тысячник", desc: "Заработать 2 500 ₽ за всё время.",
+    rewardTank: { id: "rew_t34_85e", name: "Т-34-85Э (СССР)", rank: "IV", price: 75.00 },
+    check: () => state.totalEarned >= 2500
+  },
+  {
+    id: "ach10", diff: "Ветеран", title: "Магнат фермы", desc: "Достичь автодохода 20 ₽/с.",
+    rewardTank: { id: "rew_m26e1", name: "M26E1 Pershing (США)", rank: "IV", price: 90.00 },
+    check: () => state.autoPow >= 20
+  },
+  {
+    id: "ach11", diff: "Элита", title: "Олигарх Улитки", desc: "Заработать 15 000 ₽ за всё время.",
+    rewardTank: { id: "rew_t54_47", name: "Т-54 (1947) (СССР)", rank: "V", price: 135.00 },
+    check: () => state.totalEarned >= 15000
+  },
+  {
+    id: "ach12", diff: "Легенда", title: "Маршал Ангара", desc: "Собрать 10 или более единиц техники в ангаре.",
+    rewardTank: { id: "rew_maus", name: "Pz.Kpfw. Maus (Германия)", rank: "V", price: 190.00 },
+    check: () => getHangarCount() >= 10
+  }
+];
+
+function saveGame(manual = false) {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+    const ind = document.getElementById("save-indicator");
+    const now = new Date().toLocaleTimeString("ru-RU");
+    ind.innerText = "✓ Сохранено (" + now + ")";
+    if (manual) showMsg("Прогресс успешно сохранён в браузере!");
+  } catch (e) {
+    if (manual) showMsg("Не удалось сохранить в localStorage. Используйте «Экспорт кода».");
+  }
+}
+
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    state = Object.assign({}, JSON.parse(JSON.stringify(defaultState)), parsed);
+    state.upgrades = Object.assign({}, defaultState.upgrades, parsed.upgrades || {});
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function exportSave() {
+  try {
+    const jsonStr = JSON.stringify(state);
+    const code = btoa(unescape(encodeURIComponent(jsonStr)));
+    prompt("Скопируйте этот код сохранения, чтобы перенести прогресс или сохранить его в текстовый файл:", code);
+  } catch (e) {
+    showMsg("Ошибка при создании кода сохранения.");
+  }
+}
+
+function importSave() {
+  const code = prompt("Вставьте ранее скопированный код сохранения:");
+  if (!code || !code.trim()) return;
+  try {
+    const jsonStr = decodeURIComponent(escape(atob(code.trim())));
+    const parsed = JSON.parse(jsonStr);
+    state = Object.assign({}, JSON.parse(JSON.stringify(defaultState)), parsed);
+    state.upgrades = Object.assign({}, defaultState.upgrades, parsed.upgrades || {});
+    state.registered = true;
+    saveGame(false);
+    document.getElementById("screen-reg").style.display = "none";
+    document.getElementById("screen-queue").style.display = "none";
+    enterMain(true);
+    showMsg("Сохранение успешно загружено!");
+  } catch (e) {
+    showMsg("Неверный или повреждённый код сохранения!");
+  }
+}
+
+function getEffectiveClickPow() {
+  const mult = state.premDays > 0 ? 2 : 1;
+  return state.baseClickPow * mult;
+}
+
+function fillFakeData() {
+  document.getElementById("reg-nick").value = "SnailMaster_" + Math.floor(10 + Math.random() * 89);
+  document.getElementById("reg-holder").value = "SERGEY PETROV";
+  document.getElementById("reg-card").value = "4276 8800 5555 1998";
+  document.getElementById("reg-exp").value = "08/30";
+  document.getElementById("reg-cvc").value = "404";
+}
+
+function startQueue() {
+  state.nick = document.getElementById("reg-nick").value.trim() || "Player";
+  state.holder = document.getElementById("reg-holder").value.trim() || "IVAN IVANOV";
+  state.cardNum = document.getElementById("reg-card").value.trim() || "0000 0000 0000 0000";
+  state.exp = document.getElementById("reg-exp").value.trim() || "12/99";
+
+  document.getElementById("screen-reg").style.display = "none";
+  document.getElementById("screen-queue").style.display = "block";
+
+  let left = 1.5;
+  const timer = setInterval(() => {
+    left -= 0.5;
+    document.getElementById("q-sec").innerText = Math.max(0, left).toFixed(1);
+    document.getElementById("q-pos").innerText = Math.max(1, Math.ceil(left));
+    if (left <= 0) {
+      clearInterval(timer);
+      state.registered = true;
+      saveGame(false);
+      enterMain(false);
+    }
+  }, 500);
+}
+
+function enterMain(isRestored) {
+  document.getElementById("screen-reg").style.display = "none";
+  document.getElementById("screen-queue").style.display = "none";
+  document.getElementById("screen-main").style.display = "flex";
+  document.getElementById("ui-nick").innerText = state.nick;
+  document.getElementById("ui-card-holder").innerText = state.holder;
+  document.getElementById("ui-card-num").innerText = state.cardNum;
+  document.getElementById("ui-card-exp").innerText = state.exp;
+  document.getElementById("sound-state").innerText = state.sound ? "ВКЛ" : "ВЫКЛ";
+
+  if (isRestored) {
+    logNet("Сохранение загружено. С возвращением, " + state.nick + "!");
+    renderHistoryList();
+  } else {
+    logNet("Подключение к шлюзу UlitkaNet установлено. Боец: " + state.nick);
+  }
+  renderAll();
+}
+
+function doTap() {
+  const gain = getEffectiveClickPow();
+  state.taps++;
+  state.wallet += gain;
+  state.totalEarned += gain;
+  checkAchievements();
+  updateTopUI();
+}
+
+setInterval(() => {
+  if (document.getElementById("screen-main").style.display === "flex" && state.autoPow > 0) {
+    state.wallet += state.autoPow;
+    state.totalEarned += state.autoPow;
+    checkAchievements();
+    updateTopUI();
+  }
+  if (document.getElementById("screen-main").style.display === "flex" && Math.random() < 0.35) {
+    spawnFeedEvent();
+  }
+}, 1000);
+
+// Автосохранение каждые 5 секунд и при закрытии вкладки
+setInterval(() => {
+  if (state.registered) saveGame(false);
+}, 5000);
+
+window.addEventListener("beforeunload", () => {
+  if (state.registered) saveGame(false);
+});
+
+function withdrawToCard() {
+  if (state.wallet <= 0) return showMsg("В кошельке пусто! Сначала намайните рубли.");
+  const amt = Math.floor(state.wallet);
+  state.cardRub += amt;
+  state.wallet = 0;
+  addHistory("Вывод на карту Ulitka Bank: +" + amt + " ₽");
+  logNet("Перевод " + amt + " ₽ на карту " + state.cardNum);
+  checkAchievements();
+  updateTopUI();
+  saveGame(false);
+}
+
+function buyDonate(id) {
+  const item = donateItems.find(x => x.id === id);
+  if (!item) return;
+  if (state.cardRub < item.price) return showMsg("Недостаточно рублей на виртуальной карте! Выведите заработок из кошелька.");
+  state.cardRub -= item.price;
+  state.ge += item.ge;
+  state.premDays += item.prem;
+  state.totalDonatedRub += item.price;
+  addHistory("Донат: " + item.name + " (-" + item.price + " ₽ с карты)");
+  logNet("Платёж одобрен: " + item.name + " для " + state.nick);
+  if (item.prem > 0) {
+    logNet("ПРЕМИУМ АКТИВЕН: доход за каждый тап увеличен в 2 раза!");
+  }
+  checkAchievements();
+  renderAll();
+  saveGame(false);
+}
+
+function buyUpgrade(id) {
+  const up = upgradeItems.find(x => x.id === id);
+  const lvl = state.upgrades[id];
+  const cost = Math.floor(up.baseCost * Math.pow(1.45, lvl));
+  if (state.wallet < cost) return showMsg("Не хватает рублей в кошельке! Нужно: " + cost + " ₽.");
+  state.wallet -= cost;
+  state.upgrades[id]++;
+  state.baseClickPow += up.clickAdd;
+  state.autoPow += up.autoAdd;
+  addHistory("Прокачка: " + up.name + " (Ур. " + state.upgrades[id] + ") за " + cost + " ₽");
+  checkAchievements();
+  renderAll();
+  saveGame(false);
+}
+
+function updateGePreview() {
+  const geAmt = Math.max(0, Math.floor(parseFloat(document.getElementById("ge-to-tap-amt").value) || 0));
+  const tapGain = Math.floor(geAmt / GE_PER_TAP_POINT);
+  document.getElementById("ge-to-tap-gain").innerText = tapGain;
+  document.getElementById("ge-to-tap-gain-prem").innerText = tapGain * 2;
+}
+
+function exchangeGeForTap() {
+  const geAmt = Math.floor(parseFloat(document.getElementById("ge-to-tap-amt").value) || 0);
+  if (geAmt < GE_PER_TAP_POINT || geAmt % GE_PER_TAP_POINT !== 0) {
+    return showMsg("Введите количество Золотых Орлов, кратное " + GE_PER_TAP_POINT + " (например, 10, 50, 150).");
+  }
+  if (state.ge < geAmt) {
+    return showMsg("Недостаточно Золотых Орлов! Купите их во вкладке «Донат».");
+  }
+  const tapGain = Math.floor(geAmt / GE_PER_TAP_POINT);
+  state.ge -= geAmt;
+  state.baseClickPow += tapGain;
+  addHistory("Обмен ЗО: -" + geAmt + " ЗО -> +" + tapGain + " к базовой силе клика");
+  logNet("Обмен Золотых Орлов: +" + tapGain + " ₽ к базовому тапу!");
+  renderAll();
+  saveGame(false);
+}
+
+function updateExchangePreview() {
+  const buyAmt = Math.max(0, parseFloat(document.getElementById("buy-gjn-amt").value) || 0);
+  document.getElementById("buy-gjn-rub").innerText = Math.ceil(buyAmt * GJN_BUY_RATE).toLocaleString("ru-RU");
+
+  const sellAmt = Math.max(0, parseFloat(document.getElementById("sell-gjn-amt").value) || 0);
+  document.getElementById("sell-gjn-rub").innerText = Math.floor(sellAmt * GJN_SELL_RATE).toLocaleString("ru-RU");
+}
+
+function buyGjn() {
+  const amt = parseFloat(document.getElementById("buy-gjn-amt").value);
+  if (!amt || amt <= 0) return showMsg("Введите корректное количество GJN.");
+  const costRub = Math.ceil(amt * GJN_BUY_RATE);
+  if (state.cardRub < costRub) return showMsg("Недостаточно средств на карте! Нужно " + costRub + " ₽.");
+  state.cardRub -= costRub;
+  state.gjn = +(state.gjn + amt).toFixed(2);
+  addHistory("Биржа: Покупка " + amt.toFixed(2) + " GJN за " + costRub + " ₽");
+  logNet("Пополнение баланса Биржи: +" + amt.toFixed(2) + " GJN");
+  checkAchievements();
+  renderAll();
+  saveGame(false);
+}
+
+function sellGjnToCard() {
+  const amt = parseFloat(document.getElementById("sell-gjn-amt").value);
+  if (!amt || amt <= 0) return showMsg("Введите корректное количество GJN.");
+  if (state.gjn < amt) return showMsg("Недостаточно GJN на балансе Биржи!");
+  const rubOut = Math.floor(amt * GJN_SELL_RATE);
+  state.gjn = +(state.gjn - amt).toFixed(2);
+  state.cardRub += rubOut;
+  addHistory("Биржа: Конвертация " + amt.toFixed(2) + " GJN -> +" + rubOut + " ₽ на карту");
+  logNet("Вывод с Биржи на карту: +" + rubOut + " ₽");
+  renderAll();
+  saveGame(false);
+}
+
+function buyMarketVehicle(id) {
+  const item = marketItems.find(x => x.id === id);
+  if (!item) return;
+  if (state.ownedMarket.includes(id)) return showMsg("Эта техника уже есть в вашем ангаре!");
+  if (state.gjn < item.price) return showMsg("Недостаточно GJN! Нужно: " + item.price.toFixed(2) + " GJN.");
+  state.gjn = +(state.gjn - item.price).toFixed(2);
+  state.ownedMarket.push(id);
+  state.marketBoughtCount++;
+  addHistory("Биржа: Куплен купон «" + item.name + "» за " + item.price.toFixed(2) + " GJN");
+  logNet("Сделка на Бирже: " + state.nick + " купил " + item.name);
+  checkAchievements();
+  renderAll();
+  saveGame(false);
+}
+
+function sellMarketVehicle(id) {
+  const item = marketItems.find(x => x.id === id);
+  if (!item || !state.ownedMarket.includes(id)) return;
+  const sellPrice = +(item.price * MARKET_FEE).toFixed(2);
+  state.ownedMarket = state.ownedMarket.filter(x => x !== id);
+  state.gjn = +(state.gjn + sellPrice).toFixed(2);
+  state.marketSoldCount++;
+  addHistory("Биржа: Продан «" + item.name + "» за " + sellPrice.toFixed(2) + " GJN (комиссия 15%)");
+  logNet("Продажа на Бирже: " + item.name + " -> +" + sellPrice.toFixed(2) + " GJN");
+  checkAchievements();
+  renderAll();
+  saveGame(false);
+}
+
+function sellRewardTank(achId) {
+  const ach = achievements.find(x => x.id === achId);
+  if (!ach) return;
+  const tank = ach.rewardTank;
+  if (!state.unlockedRewards.includes(tank.id) || state.soldRewards.includes(tank.id)) return;
+  const sellPrice = +(tank.price * MARKET_FEE).toFixed(2);
+  state.soldRewards.push(tank.id);
+  state.gjn = +(state.gjn + sellPrice).toFixed(2);
+  state.marketSoldCount++;
+  addHistory("Биржа (Награда): Продан «" + tank.name + "» (" + tank.rank + " ранг) за " + sellPrice.toFixed(2) + " GJN");
+  logNet("Наградной танк продан на Бирже: " + tank.name + " -> +" + sellPrice.toFixed(2) + " GJN");
+  checkAchievements();
+  renderAll();
+  saveGame(false);
+}
+
+function getHangarCount() {
+  const activeRewards = state.unlockedRewards.filter(id => !state.soldRewards.includes(id)).length;
+  return state.ownedMarket.length + activeRewards;
+}
+
+function checkAchievements() {
+  let newlyUnlocked = false;
+  achievements.forEach(a => {
+    if (!state.unlockedAch.includes(a.id) && a.check()) {
+      state.unlockedAch.push(a.id);
+      state.unlockedRewards.push(a.rewardTank.id);
+      newlyUnlocked = true;
+      addHistory("Достижение «" + a.title + "»! Получен танк " + a.rewardTank.rank + " ранга: " + a.rewardTank.name);
+      logNet("ДОСТИЖЕНИЕ [" + a.diff + "]: " + a.title + " -> Награда: " + a.rewardTank.name + " (" + a.rewardTank.rank + " ранг)");
+    }
+  });
+  if (newlyUnlocked) {
+    renderAchievements();
+    renderMarket();
+    updateTopUI();
+    saveGame(false);
+  }
+}
+
+function setMarketFilter(f) {
+  state.marketFilter = f;
+  renderMarket();
+}
+
+function renderDonate() {
+  const el = document.getElementById("donate-list");
+  el.innerHTML = donateItems.map(item => `
+    <div class="item-row">
+      <div><b>${item.name}</b><br><span style="color:#555;">Цена: ${item.price} РУБ. с карты</span></div>
+      <button class="win-btn" onclick="buyDonate('${item.id}')">Купить</button>
+    </div>
+  `).join("");
+}
+
+function renderUpgrades() {
+  const el = document.getElementById("upgrade-list");
+  el.innerHTML = upgradeItems.map(up => {
+    const lvl = state.upgrades[up.id];
+    const cost = Math.floor(up.baseCost * Math.pow(1.45, lvl));
+    return `
+      <div class="item-row">
+        <div><b>${up.name}</b> [Ур. ${lvl}]<br><span style="color:#555;">Цена: ${cost} ₽ (из кошелька)</span></div>
+        <button class="win-btn" onclick="buyUpgrade('${up.id}')">Улучшить</button>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderMarket() {
+  const el = document.getElementById("market-list");
+  let rows = [];
+
+  marketItems.forEach(item => {
+    const owned = state.ownedMarket.includes(item.id);
+    if (state.marketFilter === "reward") return;
+    if (state.marketFilter === "tank" && item.type !== "tank") return;
+    if (state.marketFilter === "plane" && item.type !== "plane") return;
+    if (state.marketFilter === "owned" && !owned) return;
+
+    const sellVal = (item.price * MARKET_FEE).toFixed(2);
+    rows.push(`
+      <div class="item-row">
+        <div>
+          <span class="badge-rank">${item.rank} ранг</span>
+          <b>${item.name}</b>
+          ${owned ? '<span class="badge-owned">В АНГАРЕ</span>' : ''}
+          <br>
+          <span style="color:#555;">Цена покупки: <b>${item.price.toFixed(2)} GJN</b> | Продажа на бирже: <b>${sellVal} GJN</b></span>
+        </div>
+        <div>
+          ${owned
+            ? `<button class="win-btn" onclick="sellMarketVehicle('${item.id}')">Продать за ${sellVal} GJN</button>`
+            : `<button class="win-btn" onclick="buyMarketVehicle('${item.id}')">Купить (${item.price.toFixed(2)} GJN)</button>`
+          }
+        </div>
+      </div>
+    `);
+  });
+
+  achievements.forEach(ach => {
+    const tank = ach.rewardTank;
+    const unlocked = state.unlockedRewards.includes(tank.id);
+    const sold = state.soldRewards.includes(tank.id);
+
+    if (state.marketFilter === "tank" || state.marketFilter === "plane") return;
+    if (state.marketFilter === "owned" && (!unlocked || sold)) return;
+    if (state.marketFilter === "all" && !unlocked) return;
+
+    const sellVal = (tank.price * MARKET_FEE).toFixed(2);
+    let actionHtml = "";
+    if (!unlocked) {
+      actionHtml = `<span style="color:#666;">Откроется за достижение</span>`;
+    } else if (sold) {
+      actionHtml = `<span style="color:#800000; font-weight:bold;">ПРОДАНО НА БИРЖЕ</span>`;
+    } else {
+      actionHtml = `<button class="win-btn" onclick="sellRewardTank('${ach.id}')">Продать за ${sellVal} GJN</button>`;
+    }
+
+    rows.push(`
+      <div class="item-row" style="background:#fffdf5;">
+        <div>
+          <span class="badge-ach">НАГРАДА</span>
+          <span class="badge-rank">${tank.rank} ранг</span>
+          <b>${tank.name}</b>
+          ${(unlocked && !sold) ? '<span class="badge-owned">В АНГАРЕ (Можно оставить)</span>' : ''}
+          <br>
+          <span style="color:#555;">Достижение: «${ach.title}» (${ach.diff}) | Выручка с продажи: <b>${sellVal} GJN</b></span>
+        </div>
+        <div>${actionHtml}</div>
+      </div>
+    `);
+  });
+
+  el.innerHTML = rows.length ? rows.join("") : `<div style="padding:10px; color:#555;">В этой категории пока пусто.</div>`;
+}
+
+function renderAchievements() {
+  const el = document.getElementById("ach-list");
+  el.innerHTML = achievements.map(a => {
+    const done = state.unlockedAch.includes(a.id);
+    const tank = a.rewardTank;
+    const sold = state.soldRewards.includes(tank.id);
+    const sellVal = (tank.price * MARKET_FEE).toFixed(2);
+
+    let statusText = `<span style="color:#666;">Не выполнено</span>`;
+    if (done && !sold) {
+      statusText = `<span style="color:green; font-weight:bold;">В АНГАРЕ</span> <button class="win-btn" style="margin-left:6px;" onclick="sellRewardTank('${a.id}')">Продать (${sellVal} GJN)</button>`;
+    } else if (done && sold) {
+      statusText = `<span style="color:#800000; font-weight:bold;">Выполнено (Танк продан)</span>`;
+    }
+
+    return `
+      <div class="item-row" style="background:${done ? '#eaffea' : '#fff'};">
+        <div>
+          <span class="badge-rank">${tank.rank} ранг</span>
+          <b>[${a.diff}] ${a.title}</b><br>
+          <span style="color:#444;">${a.desc}</span><br>
+          <span style="color:#000080;">Награда: <b>${tank.name}</b> (Оценка: ${tank.price.toFixed(2)} GJN)</span>
+        </div>
+        <div style="text-align:right;">${statusText}</div>
+      </div>
+    `;
+  }).join("");
+}
+
+function spawnFeedEvent() {
+  const bots = ["xX_Nagibator_Xx", "BabuShka_Na_T34", "SnailLover99", "Hans_Panzer", "Pilot_SU27", "Tankist_2007"];
+  const actions = [
+    "купил ИС-7 на Бирже за 1650.00 GJN!",
+    "выбил достижение и получил Т-54 (1947)!",
+    "активировал Премиум и фармит 2x за каждый тап!",
+    "обменял 2 500 Золотых Орлов на +250 к силе клика!",
+    "получил Pz.Kpfw. Maus за достижение «Маршал Ангара»!"
+  ];
+  const bot = bots[Math.floor(Math.random() * bots.length)];
+  const act = actions[Math.floor(Math.random() * actions.length)];
+  const feed = document.getElementById("feed-list");
+  const row = document.createElement("div");
+  row.className = "item-row";
+  row.innerHTML = `<span><b>${bot}</b> ${act}</span><span style="color:#666;">только что</span>`;
+  feed.prepend(row);
+  if (feed.children.length > 25) feed.removeChild(feed.lastChild);
+}
+
+function renderHistoryList() {
+  document.getElementById("ui-hist-count").innerText = state.history.length;
+  const el = document.getElementById("hist-list");
+  el.innerHTML = state.history.map(h => `<div class="item-row"><span>${h}</span></div>`).join("");
+}
+
+function addHistory(text) {
+  const now = new Date().toLocaleTimeString("ru-RU");
+  state.history.unshift(`[${now}] ${text}`);
+  if (state.history.length > 100) state.history.pop();
+  renderHistoryList();
+}
+
+function logNet(msg) {
+  const con = document.getElementById("net-console");
+  const now = new Date().toLocaleTimeString("ru-RU");
+  if (con.innerText === "Операций пока нет.") con.innerHTML = "";
+  con.innerHTML = `<div>[${now}] &gt; ${msg}</div>` + con.innerHTML;
+}
+
+function updateTopUI() {
+  const isPrem = state.premDays > 0;
+  const effClick = getEffectiveClickPow();
+
+  document.getElementById("ui-wallet").innerText = Math.floor(state.wallet).toLocaleString("ru-RU");
+  document.getElementById("ui-card-rub").innerText = Math.floor(state.cardRub).toLocaleString("ru-RU");
+  document.getElementById("ui-gjn").innerText = state.gjn.toFixed(2);
+  document.getElementById("ui-ge").innerText = state.ge.toLocaleString("ru-RU");
+  document.getElementById("ui-ge-upg").innerText = state.ge.toLocaleString("ru-RU");
+  document.getElementById("ui-prem").innerText = state.premDays;
+  document.getElementById("ui-prem-badge").innerHTML = isPrem ? '<span class="badge-prem">2x ТАП</span>' : '';
+
+  document.getElementById("ui-click-pow").innerText = effClick;
+  document.getElementById("ui-tap-mult-info").innerText = isPrem ? `(база ${state.baseClickPow} × 2x Премиум!)` : '';
+  document.getElementById("ui-prem-hint").innerHTML = isPrem
+    ? `<span style="color:green; font-weight:bold;">★ Премиум-аккаунт активен! Каждый тап приносит в 2 раза больше рублей!</span>`
+    : `Купите Премиум-аккаунт во вкладке «Донат», чтобы получать в <b>2x раза больше</b> за каждый тап!`;
+
+  document.getElementById("ui-auto-pow").innerText = state.autoPow;
+  document.getElementById("ui-ach-count").innerText = state.unlockedAch.length;
+
+  const activeRewards = state.unlockedRewards.filter(id => !state.soldRewards.includes(id)).length;
+  document.getElementById("ui-hangar-mkt").innerText = state.ownedMarket.length;
+  document.getElementById("ui-hangar-rew").innerText = activeRewards;
+  document.getElementById("ui-hangar-count").innerText = state.ownedMarket.length + activeRewards;
+}
+
+function renderAll() {
+  updateTopUI();
+  updateExchangePreview();
+  updateGePreview();
+  renderDonate();
+  renderUpgrades();
+  renderMarket();
+  renderAchievements();
+  renderHistoryList();
+}
+
+function openTab(tabId, btn) {
+  document.querySelectorAll(".tab-content").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById(tabId).classList.add("active");
+  btn.classList.add("active");
+}
+
+function showMsg(txt) {
+  document.getElementById("modal-text").innerText = txt;
+  document.getElementById("modal-overlay").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal-overlay").style.display = "none";
+}
+
+function toggleSound() {
+  state.sound = !state.sound;
+  document.getElementById("sound-state").innerText = state.sound ? "ВКЛ" : "ВЫКЛ";
+  saveGame(false);
+}
+
+function resetGame() {
+  if (confirm("Удалить сохранение, сбросить весь прогресс и начать заново?")) {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  }
+}
+
+// Автозагрузка сохранения при открытии страницы
+window.addEventListener("DOMContentLoaded", () => {
+  if (loadGame() && state.registered) {
+    enterMain(true);
+  }
+});
+</script>
+</body>
+</html>
