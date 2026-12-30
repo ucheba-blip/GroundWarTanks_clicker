@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GROUND WAR: TANKS — Официальный портал</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; touch-action: manipulation; }
+  body {
+    background: #141710;
+    color: #d8dcc8;
+    font-family: Tahoma, Arial, sans-serif;
+    font-size: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  #scale-wrap {
+    width: 930px;
+    min-height: 900px;
+    background: #1f2418;
+    border-left: 2px solid #3c4530;
+    border-right: 2px solid #3c4530;
+    box-shadow: 0 0 30px #000;
+    transform-origin: top center;
+  }
+  .hazard {
+    height: 10px;
+    background: repeating-linear-gradient(-45deg, #e59400, #e59400 10px, #1a1a1a 10px, #1a1a1a 20px);
+    border-bottom: 1px solid #000;
+  }
+  .header {
+    background: linear-gradient(180deg, #2f3824 0%, #1b2015 100%);
+    padding: 10px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #4a543b;
+  }
+  .logo-box {
+    border: 2px solid #7d8a68;
+    background: #161a11;
+    padding: 6px 14px;
+    box-shadow: inset 0 0 10px #000;
+  }
+  .logo-title {
+    font-size: 20px;
+    font-weight: bold;
+    color: #f0b429;
+    letter-spacing: 1px;
+    text-shadow: 1px 1px 2px #000;
+  }
+  .logo-sub { font-size: 10px; color: #9aa688; letter-spacing: 2px; }
+  .play-btn {
+    background: linear-gradient(180deg, #d9381e 0%, #8f1d0b 100%);
+    border: 2px solid #ff7b66;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    padding: 10px 26px;
+    cursor: pointer;
+    text-shadow: 1px 1px 2px #000;
+    box-shadow: 0 3px 0 #4a0c03;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .play-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #4a0c03; }
+  .status-bar {
+    background: #151811;
+    border-bottom: 1px solid #3c4530;
+    padding: 7px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .stat-pill {
+    background: #23291b;
+    border: 1px solid #465238;
+    padding: 4px 10px;
+    font-weight: bold;
+  }
+  .gold { color: #ffd24d; }
+  .rub { color: #8ce052; }
+  .vip-tag { background: #b8860b; color: #000; padding: 2px 6px; font-weight: bold; }
+  .nav {
+    background: #28301f;
+    border-bottom: 2px solid #4c573e;
+    display: flex;
+  }
+  .nav button {
+    flex: 1;
+    background: transparent;
+    border: none;
+    border-right: 1px solid #3d4731;
+    color: #cfd6be;
+    padding: 9px 6px;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .nav button.active, .nav button:hover {
+    background: #3d482f;
+    color: #ffd24d;
+  }
+  .main-grid {
+    display: flex;
+    padding: 12px;
+    gap: 12px;
+  }
+  .left-col { width: 650px; }
+  .right-col { width: 244px; display: flex; flex-direction: column; gap: 8px; }
+  .panel {
+    background: #252b1d;
+    border: 1px solid #49543b;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .panel h3 {
+    color: #f0b429;
+    border-bottom: 1px solid #424d35;
+    padding-bottom: 5px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    text-transform: uppercase;
+  }
+  .tap-btn {
+    width: 100%;
+    padding: 18px;
+    background: linear-gradient(180deg, #5da128 0%, #386912 100%);
+    border: 2px solid #8ce052;
+    color: #fff;
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    text-shadow: 1px 1px 2px #000;
+    box-shadow: 0 4px 0 #1f3d08;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+  .tap-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #1f3d08; }
+  .banner {
+    background: linear-gradient(90deg, #2d3523 0%, #1d2217 100%);
+    border: 1px solid #566345;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .banner:hover { border-color: #f0b429; background: #343e28; }
+  .banner-title { color: #f0b429; font-weight: bold; font-size: 12px; }
+  .banner-sub { color: #a7b396; font-size: 10px; }
+  .btn-std {
+    background: #3d482f;
+    border: 1px solid #6b7a56;
+    color: #fff;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .btn-std:hover { background: #4e5c3c; border-color: #f0b429; }
+  .btn-gold {
+    background: #8a6508;
+    border: 1px solid #ffd24d;
+    color: #fff;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .tank-card {
+    background: #1c2116;
+    border: 1px solid #444f36;
+    padding: 7px 9px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .tank-card.selected { border-color: #8ce052; background: #26301c; }
+  .tank-card.prem { border-left: 3px solid #f0b429; }
+  .tank-card.promo { border-left: 3px solid #4da6ff; background: #19222b; }
+  .scroll-box { max-height: 430px; overflow-y: auto; padding-right: 4px; }
+  input[type="text"], input[type="password"] {
+    background: #12150e;
+    border: 1px solid #596647;
+    color: #fff;
+    padding: 7px 9px;
+    font-size: 12px;
+  }
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 999;
+  }
+  .modal-box {
+    background: #23291b;
+    border: 2px solid #f0b429;
+    padding: 18px;
+    width: 380px;
+  }
+  .hidden { display: none !important; }
+  canvas {
+    background: #2b261d;
+    border: 2px solid #556145;
+    display: block;
+    width: 100%;
+    cursor: crosshair;
+  }
+  .card-visual {
+    background: linear-gradient(135deg, #2e3822 0%, #171c11 100%);
+    border: 1px solid #758560;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div id="reg-modal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="hazard" style="margin:-18px -18px 12px -18px;"></div>
+    <h3 style="color:#f0b429;margin-bottom:10px;">РЕГИСТРАЦИЯ БОЙЦА — GROUND WAR: TANKS</h3>
+    <div style="margin-bottom:8px;">
+      <div style="margin-bottom:3px;">Позывной (никнейм):</div>
+      <input type="text" id="reg-nick" placeholder="Введите позывной" style="width:100%;">
+    </div>
+    <div style="margin-bottom:8px;">
+      <div style="margin-bottom:3px;">Вымышленный номер карты (16 цифр):</div>
+      <div style="display:flex;gap:5px;">
+        <input type="text" id="reg-card" maxlength="19" placeholder="0000 0000 0000 0000" style="flex:1;" oninput="fmtCard(this)">
+        <button class="btn-std" type="button" onclick="genCard()">Случайный</button>
+      </div>
+    </div>
+    <div style="margin-bottom:12px;">
+      <div style="margin-bottom:3px;">Пароль:</div>
+      <input type="password" id="reg-pass" placeholder="••••••" style="width:100%;">
+    </div>
+    <button class="tap-btn" style="font-size:14px;padding:10px;" onclick="completeReg()">ВСТУПИТЬ В БОЙ</button>
+  </div>
+</div>
+
+<div id="scale-wrap">
+  <div class="hazard"></div>
+  <div class="header">
+    <div class="logo-box">
+      <div class="logo-title">GROUND WAR: TANKS</div>
+      <div class="logo-sub">БРОНЕТАНКОВЫЙ ПОРТАЛ</div>
+    </div>
+    <div style="text-align:center;">
+      <div style="color:#9aa688;font-size:11px;">АКТИВНАЯ МАШИНА В БОЮ:</div>
+      <div id="active-tank-label" style="color:#ffd24d;font-weight:bold;font-size:13px;">МС-1 (I ур.)</div>
+    </div>
+    <button class="play-btn" onclick="switchTab('battle')">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+      ИГРАТЬ
+    </button>
+  </div>
+
+  <div class="status-bar">
+    <div class="stat-pill">Боец: <span id="st-nick" style="color:#fff;">-</span></div>
+    <div class="stat-pill">Кошелёк: <span id="st-wallet" class="rub">0 ₽</span></div>
+    <div class="stat-pill">На карте: <span id="st-bank" class="rub">0 ₽</span></div>
+    <div class="stat-pill">Золото: <span id="st-gold" class="gold">0 ЗО</span></div>
+    <div class="stat-pill">VIP: <span id="st-vip">Нет</span></div>
+  </div>
+
+  <div class="nav">
+    <button id="tab-btn-garage" class="active" onclick="switchTab('garage')">ГАРАЖ И КЛИК</button>
+    <button id="tab-btn-tree" onclick="switchTab('tree')">ДЕРЕВО ТАНКОВ</button>
+    <button id="tab-btn-battle" onclick="switchTab('battle')">БОЙ: БЕРЛИН</button>
+    <button id="tab-btn-shop" onclick="switchTab('shop')">БАНК И МОДУЛИ</button>
+    <button id="tab-btn-promo" onclick="switchTab('promo')">ПРОМОКОДЫ</button>
+  </div>
+
+  <div class="main-grid">
+    <div class="left-col">
+      <!-- ВКЛАДКА ГАРАЖ -->
+      <div id="tab-garage">
+        <div class="panel">
+          <h3>Боевой полигон — Заработок кредитов</h3>
+          <p style="margin-bottom:10px;color:#b8c2a8;">Нажимайте кнопку ниже для получения боевых выплат в кошелёк. Доход зависит от прокачки орудия, выбранного танка и VIP-статуса.</p>
+          <button class="tap-btn" onclick="doTap()">
+            <svg width="28" height="18" viewBox="0 0 36 20" fill="#fff"><rect x="4" y="10" width="24" height="6" rx="2"/><rect x="10" y="5" width="12" height="5"/><rect x="22" y="6" width="12" height="2"/></svg>
+            ТАП-ТАП (+<span id="tap-power-lbl">1</span> ₽)
+          </button>
+          <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;background:#1a1f14;padding:8px;border:1px solid #3c4530;">
+            <div>Накоплено в кошельке: <strong id="wallet-inline" class="rub">0 ₽</strong></div>
+            <button class="btn-std" onclick="transferToCard()">Перевести на карту</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Характеристики выбранного танка</h3>
+          <div id="tank-stats-box" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"></div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА ДЕРЕВО ТАНКОВ -->
+      <div id="tab-tree" class="hidden">
+        <div class="panel">
+          <h3>Дерево развития техники (СССР + Наградные)</h3>
+          <div style="margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn-std" onclick="renderTree('all')">Все машины</button>
+            <button class="btn-std" onclick="renderTree('owned')">Мои в гараже</button>
+            <button class="btn-gold" onclick="renderTree('prem')">Премиум / Особые</button>
+          </div>
+          <div id="tree-list" class="scroll-box"></div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА БОЙ БЕРЛИН -->
+      <div id="tab-battle" class="hidden">
+        <div class="panel">
+          <h3>Сектор: Берлин (Рейхстаг) — Волна <span id="wave-num">1</span></h3>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;background:#171b12;padding:6px;border:1px solid #3f4a32;">
+            <div>Броня танка: <strong id="player-hp" class="rub">100/100</strong></div>
+            <div>Перезарядка: <strong id="reload-status" class="gold">ГОТОВ</strong></div>
+            <div>Уничтожено: <strong id="kills-cnt">0</strong></div>
+          </div>
+          <canvas id="battle-canvas" width="624" height="330"></canvas>
+          <div style="margin-top:8px;display:flex;gap:8px;justify-content:space-between;">
+            <button class="btn-std" onclick="repairTank()">Ремонт брони (50 ₽)</button>
+            <button class="btn-gold" onclick="toggleAPCR()">Снаряд: <span id="ammo-type">ББ (Обычный)</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА БАНК И МОДУЛИ -->
+      <div id="tab-shop" class="hidden">
+        <div class="panel">
+          <h3>Полевой банк и счёт бойца</h3>
+          <div class="card-visual">
+            <div style="font-size:10px;color:#9aa688;">ПОЛЕВАЯ РАСЧЁТНАЯ КАРТА</div>
+            <div id="card-num-disp" style="font-size:16px;letter-spacing:2px;color:#ffd24d;margin:6px 0;">0000 0000 0000 0000</div>
+            <div style="display:flex;justify-content:space-between;">
+              <span id="card-holder-disp">БОЕЦ</span>
+              <span id="card-bal-disp" class="rub">0 ₽</span>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Модули, VIP и Золото</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div class="tank-card">
+              <div>
+                <strong>Усиление досылателя (Ур. <span id="upg-lvl">1</span>)</strong>
+                <div style="font-size:11px;color:#9aa688;">+1 к базовому доходу за тап</div>
+              </div>
+              <button class="btn-std" onclick="buyUpgrade()">Улучшить (<span id="upg-cost">100</span> ₽)</button>
+            </div>
+            <div class="tank-card">
+              <div>
+                <strong>Обмен Золота на силу тапа</strong>
+                <div style="font-size:11px;color:#9aa688;">10 ЗО = +1 к базовому доходу за тап</div>
+              </div>
+              <button class="btn-gold" onclick="exchangeGoldTap()">Обменять (10 ЗО)</button>
+            </div>
+            <div class="tank-card">
+              <div>
+                <strong>Пакет «Стартовый резерв»</strong>
+                <div style="font-size:11px;color:#9aa688;">+500 ЗО и +3 дня VIP-аккаунта (2x тап)</div>
+              </div>
+              <button class="btn-gold" onclick="buyVipPack()">Купить (499 ₽)</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ВКЛАДКА ПРОМОКОДЫ -->
+      <div id="tab-promo" class="hidden">
+        <div class="panel">
+          <h3>Активация бонус-кодов</h3>
+          <p style="margin-bottom:10px;color:#b8c2a8;">Введите секретный промокод штаба, чтобы получить редкую боевую технику или ресурсы.</p>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input type="text" id="promo-input" placeholder="ВВЕДИТЕ ПРОМОКОД (НАПРИМЕР: GWTREVIVE)" style="flex:1;text-transform:uppercase;">
+            <button class="btn-gold" onclick="redeemPromo()">АКТИВИРОВАТЬ</button>
+          </div>
+          <div id="promo-msg" style="min-height:20px;font-weight:bold;margin-bottom:10px;"></div>
+          <div style="border-top:1px solid #3f4a32;padding-top:8px;">
+            <div style="color:#9aa688;margin-bottom:6px;">Активированные коды:</div>
+            <div id="promo-history" style="font-size:11px;color:#8ce052;">Пока нет активированных кодов.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА БАННЕРОВ -->
+    <div class="right-col">
+      <div class="banner" onclick="switchTab('shop')">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#f0b429" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+        <div>
+          <div class="banner-title">ПОПОЛНИТЬ СЧЁТ</div>
+          <div class="banner-sub">Перевод выплат на карту</div>
+        </div>
+      </div>
+      <div class="banner" onclick="switchTab('promo')">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#4da6ff" stroke-width="2"><polygon points="12 2 15 9 22 9 16 14 18 21 12 17 6 21 8 14 2 9 9 9"/></svg>
+        <div>
+          <div class="banner-title">ВВЕСТИ ПРОМОКОД</div>
+          <div class="banner-sub">Получить секретную технику</div>
+        </div>
+      </div>
+      <div class="banner" onclick="switchTab('tree')">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#8ce052" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <div>
+          <div class="banner-title">ДЕРЕВО ТАНКОВ</div>
+          <div class="banner-sub">Исследование машин I–XI ур.</div>
+        </div>
+      </div>
+      <div class="banner" onclick="switchTab('shop')">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffd24d" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        <div>
+          <div class="banner-title">VIP-АККАУНТ (2X)</div>
+          <div class="banner-sub">Удвоенный доход за каждый тап</div>
+        </div>
+      </div>
+      <div class="banner" onclick="switchTab('battle')">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ff6b52" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <div>
+          <div class="banner-title">СЕКТОР БЕРЛИН</div>
+          <div class="banner-sub">Оборона площади Рейхстага</div>
+        </div>
+      </div>
+      <div class="banner" onclick="resetAccount()">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9aa688" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        <div>
+          <div class="banner-title">СМЕНИТЬ БОЙЦА</div>
+          <div class="banner-sub">Новая регистрация аккаунта</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TANKS = [
+  { id: 'ms1', name: 'МС-1', nation: 'СССР', tier: 1, type: 'std', cost: 0, cur: 'rub', dmg: 25, reload: 0.7, hp: 100, bonus: 0 },
+  { id: 't26', name: 'Т-26', nation: 'СССР', tier: 2, type: 'std', cost: 250, cur: 'rub', dmg: 35, reload: 0.65, hp: 130, bonus: 1 },
+  { id: 'bt7', name: 'БТ-7', nation: 'СССР', tier: 3, type: 'std', cost: 600, cur: 'rub', dmg: 45, reload: 0.6, hp: 160, bonus: 2 },
+  { id: 't34', name: 'Т-34', nation: 'СССР', tier: 5, type: 'std', cost: 1800, cur: 'rub', dmg: 75, reload: 0.65, hp: 240, bonus: 4 },
+  { id: 'kv2', name: 'КВ-2', nation: 'СССР', tier: 6, type: 'std', cost: 3500, cur: 'rub', dmg: 160, reload: 1.2, hp: 340, bonus: 6 },
+  { id: 't3485', name: 'Т-34-85', nation: 'СССР', tier: 6, type: 'std', cost: 4200, cur: 'rub', dmg: 105, reload: 0.65, hp: 310, bonus: 7 },
+  { id: 'is3', name: 'ИС-3', nation: 'СССР', tier: 8, type: 'std', cost: 12000, cur: 'rub', dmg: 190, reload: 0.95, hp: 520, bonus: 12 },
+  { id: 't54', name: 'Т-54', nation: 'СССР', tier: 9, type: 'std', cost: 24000, cur: 'rub', dmg: 220, reload: 0.75, hp: 620, bonus: 18 },
+  { id: 'is7', name: 'ИС-7', nation: 'СССР', tier: 10, type: 'std', cost: 50000, cur: 'rub', dmg: 310, reload: 0.9, hp: 850, bonus: 30 },
+  { id: 'obj775', name: 'Объект 775', nation: 'СССР', tier: 11, type: 'std', cost: 95000, cur: 'rub', dmg: 380, reload: 0.75, hp: 950, bonus: 45 },
+  { id: 't64a', name: 'Т-64А', nation: 'СССР', tier: 11, type: 'std', cost: 110000, cur: 'rub', dmg: 410, reload: 0.7, hp: 1000, bonus: 50 },
+  { id: 't127', name: 'Т-127', nation: 'СССР', tier: 3, type: 'prem', cost: 80, cur: 'gold', dmg: 55, reload: 0.55, hp: 200, bonus: 3 },
+  { id: 'kv5', name: 'КВ-5', nation: 'СССР', tier: 8, type: 'prem', cost: 350, cur: 'gold', dmg: 200, reload: 0.7, hp: 680, bonus: 16 },
+  { id: 'obj279', name: 'Объект 279', nation: 'СССР', tier: 10, type: 'prem', cost: 900, cur: 'gold', dmg: 350, reload: 0.8, hp: 920, bonus: 40 },
+  { id: 'fv4030', name: 'FV4030/4', nation: 'Британия', tier: 11, type: 'promo', cost: 0, cur: 'promo', dmg: 460, reload: 0.62, hp: 1150, bonus: 65 }
+];
+
+let state = {
+  nick: '',
+  card: '',
+  wallet: 0,
+  bank: 0,
+  gold: 20,
+  vipDays: 0,
+  upgLvl: 1,
+  owned: ['ms1'],
+  selectedTank: 'ms1',
+  usedPromos: [],
+  kills: 0,
+  wave: 1
+};
+
+function saveState() {
+  localStorage.setItem('gwt_portal_save_v1', JSON.stringify(state));
+}
+
+function loadState() {
+  const raw = localStorage.getItem('gwt_portal_save_v1');
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      state = Object.assign(state, parsed);
+    } catch (e) {}
+  }
+  if (!state.nick) {
+    document.getElementById('reg-modal').classList.remove('hidden');
+  } else {
+    updateUI();
+  }
+}
+
+function fmtCard(inp) {
+  let v = inp.value.replace(/\D/g, '').substring(0, 16);
+  inp.value = v.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function genCard() {
+  let s = '';
+  for (let i = 0; i < 16; i++) s += Math.floor(Math.random() * 10);
+  document.getElementById('reg-card').value = s.replace(/(.{4})/g, '$1 ').trim();
+}
+
+function completeReg() {
+  const nick = document.getElementById('reg-nick').value.trim();
+  const card = document.getElementById('reg-card').value.trim();
+  if (!nick || card.replace(/\s/g, '').length < 16) {
+    alert('Введите позывной и 16-значный номер карты!');
+    return;
+  }
+  state.nick = nick;
+  state.card = card;
+  document.getElementById('reg-modal').classList.add('hidden');
+  saveState();
+  updateUI();
+}
+
+function resetAccount() {
+  if (confirm('Сбросить прогресс и зарегистрировать нового бойца?')) {
+    localStorage.removeItem('gwt_portal_save_v1');
+    location.reload();
+  }
+}
+
+function getTank() {
+  return TANKS.find(t => t.id === state.selectedTank) || TANKS[0];
+}
+
+function getTapPower() {
+  const t = getTank();
+  const base = state.upgLvl + t.bonus;
+  return state.vipDays > 0 ? base * 2 : base;
+}
+
+function doTap() {
+  state.wallet += getTapPower();
+  saveState();
+  updateUI();
+}
+
+function transferToCard() {
+  if (state.wallet <= 0) return;
+  state.bank += state.wallet;
+  state.wallet = 0;
+  saveState();
+  updateUI();
+}
+
+function buyUpgrade() {
+  const cost = Math.floor(100 * Math.pow(1.45, state.upgLvl - 1));
+  if (state.bank < cost) {
+    alert('Недостаточно рублей на карте!');
+    return;
+  }
+  state.bank -= cost;
+  state.upgLvl++;
+  saveState();
+  updateUI();
+}
+
+function exchangeGoldTap() {
+  if (state.gold < 10) {
+    alert('Недостаточно Золота (нужно 10 ЗО)!');
+    return;
+  }
+  state.gold -= 10;
+  state.upgLvl++;
+  saveState();
+  updateUI();
+}
+
+function buyVipPack() {
+  if (state.bank < 499) {
+    alert('Недостаточно рублей на карте (нужно 499 ₽)!');
+    return;
+  }
+  state.bank -= 499;
+  state.gold += 500;
+  state.vipDays += 3;
+  saveState();
+  updateUI();
+}
+
+function redeemPromo() {
+  const input = document.getElementById('promo-input');
+  const msg = document.getElementById('promo-msg');
+  const code = input.value.trim().toUpperCase();
+  if (!code) return;
+
+  if (state.usedPromos.includes(code)) {
+    msg.style.color = '#ff6b52';
+    msg.textContent = 'Ошибка: этот промокод уже был активирован на вашем аккаунте!';
+    return;
+  }
+
+  if (code === 'GWTREVIVE') {
+    state.usedPromos.push(code);
+    if (!state.owned.includes('fv4030')) {
+      state.owned.push('fv4030');
+    }
+    state.selectedTank = 'fv4030';
+    playerCurHp = getTank().hp;
+    msg.style.color = '#8ce052';
+    msg.textContent = 'УСПЕХ! Начислен танк Британии XI уровня FV4030/4 и сразу выбран в гараже!';
+    input.value = '';
+    saveState();
+    updateUI();
+  } else {
+    msg.style.color = '#ff6b52';
+    msg.textContent = 'Неверный или истёкший промокод.';
+  }
+}
+
+function selectTank(id) {
+  if (!state.owned.includes(id)) return;
+  state.selectedTank = id;
+  playerCurHp = getTank().hp;
+  saveState();
+  updateUI();
+  renderTree(currentFilter);
+}
+
+function buyTank(id) {
+  const t = TANKS.find(x => x.id === id);
+  if (!t || state.owned.includes(id)) return;
+  if (t.cur === 'rub') {
+    if (state.bank < t.cost) { alert('Недостаточно рублей на карте!'); return; }
+    state.bank -= t.cost;
+  } else if (t.cur === 'gold') {
+    if (state.gold < t.cost) { alert('Недостаточно Золота!'); return; }
+    state.gold -= t.cost;
+  }
+  state.owned.push(id);
+  state.selectedTank = id;
+  playerCurHp = t.hp;
+  saveState();
+  updateUI();
+  renderTree(currentFilter);
+}
+
+let currentFilter = 'all';
+function renderTree(filter) {
+  currentFilter = filter;
+  const box = document.getElementById('tree-list');
+  box.innerHTML = '';
+  TANKS.forEach(t => {
+    const owned = state.owned.includes(t.id);
+    if (filter === 'owned' && !owned) return;
+    if (filter === 'prem' && t.type === 'std') return;
+    if (t.type === 'promo' && !owned) return;
+
+    const div = document.createElement('div');
+    div.className = 'tank-card' + (state.selectedTank === t.id ? ' selected' : '') + (t.type === 'prem' ? ' prem' : '') + (t.type === 'promo' ? ' promo' : '');
+    let tag = t.type === 'prem' ? '[ПРЕМИУМ]' : (t.type === 'promo' ? '[ПРОМО-НАГРАДА]' : '');
+    let btnHtml = '';
+    if (owned) {
+      btnHtml = state.selectedTank === t.id
+        ? `<span style="color:#8ce052;font-weight:bold;">В БОЮ</span>`
+        : `<button class="btn-std" onclick="selectTank('${t.id}')">Выбрать</button>`;
+    } else {
+      const priceStr = t.cur === 'rub' ? `${t.cost} ₽` : `${t.cost} ЗО`;
+      btnHtml = `<button class="${t.cur === 'gold' ? 'btn-gold' : 'btn-std'}" onclick="buyTank('${t.id}')">Купить (${priceStr})</button>`;
+    }
+    div.innerHTML = `
+      <div>
+        <strong style="color:${t.type === 'promo' ? '#4da6ff' : (t.type === 'prem' ? '#ffd24d' : '#fff')}">${t.name}</strong>
+        <span style="color:#9aa688;">(${t.nation}, ${t.tier} ур.) ${tag}</span>
+        <div style="font-size:11px;color:#b8c2a8;">Урон: ${t.dmg} | Перезарядка: ${t.reload}с | Броня: ${t.hp} HP | Бонус тапа: +${t.bonus} ₽</div>
+      </div>
+      <div>${btnHtml}</div>
+    `;
+    box.appendChild(div);
+  });
+}
+
+function switchTab(tab) {
+  ['garage', 'tree', 'battle', 'shop', 'promo'].forEach(t => {
+    document.getElementById('tab-' + t).classList.add('hidden');
+    document.getElementById('tab-btn-' + t).classList.remove('active');
+  });
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  document.getElementById('tab-btn-' + tab).classList.add('active');
+  if (tab === 'tree') renderTree(currentFilter);
+  if (tab === 'battle') initBattle();
+}
+
+function updateUI() {
+  const t = getTank();
+  document.getElementById('st-nick').textContent = state.nick;
+  document.getElementById('st-wallet').textContent = state.wallet + ' ₽';
+  document.getElementById('st-bank').textContent = state.bank + ' ₽';
+  document.getElementById('st-gold').textContent = state.gold + ' ЗО';
+  document.getElementById('st-vip').innerHTML = state.vipDays > 0 ? `<span class="vip-tag">VIP (${state.vipDays} дн. 2X)</span>` : 'Нет';
+  document.getElementById('active-tank-label').textContent = `${t.name} (${t.nation}, ${t.tier} ур.)`;
+  document.getElementById('tap-power-lbl').textContent = getTapPower();
+  document.getElementById('wallet-inline').textContent = state.wallet + ' ₽';
+
+  document.getElementById('card-num-disp').textContent = state.card;
+  document.getElementById('card-holder-disp').textContent = state.nick.toUpperCase();
+  document.getElementById('card-bal-disp').textContent = state.bank + ' ₽';
+
+  document.getElementById('upg-lvl').textContent = state.upgLvl;
+  document.getElementById('upg-cost').textContent = Math.floor(100 * Math.pow(1.45, state.upgLvl - 1));
+
+  document.getElementById('tank-stats-box').innerHTML = `
+    <div class="tank-card"><span>Нация / Уровень:</span><strong>${t.nation} / ${t.tier} ур.</strong></div>
+    <div class="tank-card"><span>Огневая мощь:</span><strong class="gold">${t.dmg} ед.</strong></div>
+    <div class="tank-card"><span>Перезарядка:</span><strong>${t.reload} сек.</strong></div>
+    <div class="tank-card"><span>Прочность брони:</span><strong class="rub">${t.hp} HP</strong></div>
+  `;
+
+  if (state.usedPromos.length > 0) {
+    document.getElementById('promo-history').textContent = state.usedPromos.join(', ');
+  }
+  document.getElementById('player-hp').textContent = `${Math.max(0, playerCurHp)}/${t.hp}`;
+  document.getElementById('kills-cnt').textContent = state.kills;
+  document.getElementById('wave-num').textContent = state.wave;
+}
+
+// МИНИ-ИГРА БЕРЛИН
+let playerCurHp = 100;
+let enemies = [];
+let explosions = [];
+let lastShot = 0;
+let useAPCR = false;
+let battleRunning = false;
+
+function toggleAPCR() {
+  useAPCR = !useAPCR;
+  document.getElementById('ammo-type').textContent = useAPCR ? 'Подкалиберный (2x урон, 2 ЗО)' : 'ББ (Обычный)';
+}
+
+function repairTank() {
+  const maxHp = getTank().hp;
+  if (playerCurHp >= maxHp) return;
+  if (state.bank < 50) { alert('Нужно 50 ₽ на карте для ремонта!'); return; }
+  state.bank -= 50;
+  playerCurHp = maxHp;
+  saveState();
+  updateUI();
+}
+
+function spawnEnemy() {
+  const types = [
+    { name: 'Pz.IV H', hp: 90 + state.wave * 20, speed: 0.7, color: '#6b7062', rewardRub: 45, rewardGold: 1 },
+    { name: 'Panther G', hp: 160 + state.wave * 30, speed: 0.55, color: '#5c6154', rewardRub: 95, rewardGold: 2 },
+    { name: 'Tiger II', hp: 280 + state.wave * 45, speed: 0.4, color: '#4c5244', rewardRub: 180, rewardGold: 4 }
+  ];
+  const pick = types[Math.min(types.length - 1, Math.floor(Math.random() * (1 + state.wave / 2)))];
+  enemies.push({
+    x: 40 + Math.random() * 500,
+    y: 155 + Math.random() * 120,
+    dir: Math.random() < 0.5 ? 1 : -1,
+    hp: pick.hp,
+    maxHp: pick.hp,
+    speed: pick.speed,
+    name: pick.name,
+    color: pick.color,
+    rewardRub: pick.rewardRub,
+    rewardGold: pick.rewardGold,
+    aim: 0
+  });
+}
+
+function initBattle() {
+  if (playerCurHp <= 0) playerCurHp = getTank().hp;
+  if (enemies.length === 0) {
+    spawnEnemy();
+    spawnEnemy();
+  }
+  if (!battleRunning) {
+    battleRunning = true;
+    requestAnimationFrame(battleLoop);
+  }
+}
+
+const canvas = document.getElementById('battle-canvas');
+const ctx = canvas.getContext('2d');
+
+canvas.addEventListener('click', (e) => {
+  const t = getTank();
+  const now = performance.now();
+  if (now - lastShot < t.reload * 1000) return;
+  if (playerCurHp <= 0) { alert('Танк подбит! Нажмите «Ремонт брони».'); return; }
+
+  let mult = 1;
+  if (useAPCR) {
+    if (state.gold < 2) { alert('Не хватает Золота на подкалиберный снаряд!'); toggleAPCR(); return; }
+    state.gold -= 2;
+    mult = 2;
+  }
+  lastShot = now;
+
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+  explosions.push({ x: mx, y: my, r: 6, maxR: 28 });
+
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const en = enemies[i];
+    if (mx >= en.x - 32 && mx <= en.x + 32 && my >= en.y - 18 && my <= en.y + 18) {
+      const dmg = Math.round(t.dmg * mult);
+      en.hp -= dmg;
+      en.aim = Math.max(0, en.aim - 0.35);
+      if (en.hp <= 0) {
+        const rubGain = en.rewardRub * (state.vipDays > 0 ? 2 : 1);
+        state.wallet += rubGain;
+        state.gold += en.rewardGold;
+        state.kills++;
+        if (state.kills % 5 === 0) state.wave++;
+        enemies.splice(i, 1);
+        spawnEnemy();
+      }
+      break;
+    }
+  }
+  saveState();
+  updateUI();
+});
+
+function battleLoop() {
+  if (document.getElementById('tab-battle').classList.contains('hidden')) {
+    battleRunning = false;
+    return;
+  }
+
+  const t = getTank();
+  const ready = (performance.now() - lastShot) >= t.reload * 1000;
+  const relEl = document.getElementById('reload-status');
+  relEl.textContent = ready ? 'ГОТОВ' : 'ПЕРЕЗАРЯДКА...';
+  relEl.style.color = ready ? '#8ce052' : '#ff6b52';
+
+  // Небо и Рейхстаг (Берлин)
+  ctx.fillStyle = '#332d26';
+  ctx.fillRect(0, 0, 624, 140);
+  ctx.fillStyle = '#4a433a';
+  ctx.fillRect(140, 50, 344, 90);
+  ctx.beginPath();
+  ctx.arc(312, 50, 65, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#29241e';
+  for (let c = 160; c <= 450; c += 28) ctx.fillRect(c, 65, 10, 75);
+
+  // Площадь Берлина
+  ctx.fillStyle = '#524b40';
+  ctx.fillRect(0, 140, 624, 190);
+
+  // Противотанковые ежи
+  ctx.strokeStyle = '#1f1c18';
+  ctx.lineWidth = 3;
+  [90, 520].forEach(hx => {
+    ctx.beginPath();
+    ctx.moveTo(hx - 12, 165); ctx.lineTo(hx + 12, 190);
+    ctx.moveTo(hx + 12, 165); ctx.lineTo(hx - 12, 190);
+    ctx.stroke();
+  });
+
+  // Враги
+  enemies.forEach(en => {
+    en.x += en.speed * en.dir;
+    if (en.x < 50 || en.x > 574) en.dir *= -1;
+    en.aim += 0.0025;
+    if (en.aim >= 1) {
+      en.aim = 0;
+      playerCurHp = Math.max(0, playerCurHp - (12 + state.wave * 3));
+      updateUI();
+    }
+
+    // Корпус и башня
+    ctx.fillStyle = en.color;
+    ctx.fillRect(en.x - 30, en.y - 6, 60, 18);
+    ctx.fillRect(en.x - 16, en.y - 16, 32, 10);
+    ctx.fillRect(en.x + (en.dir > 0 ? 16 : -36), en.y - 13, 20, 4);
+
+    // Полоска HP
+    ctx.fillStyle = '#111';
+    ctx.fillRect(en.x - 28, en.y - 26, 56, 5);
+    ctx.fillStyle = '#d9381e';
+    ctx.fillRect(en.x - 28, en.y - 26, 56 * (en.hp / en.maxHp), 5);
+
+    // Кольцо сведения врага
+    if (en.aim > 0.3) {
+      ctx.strokeStyle = `rgba(255, 60, 40, ${en.aim})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(en.x, en.y, 36 * (1.2 - en.aim), 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  });
+
+  // Взрывы
+  for (let i = explosions.length - 1; i >= 0; i--) {
+    const ex = explosions[i];
+    ctx.fillStyle = 'rgba(255, 180, 40, 0.75)';
+    ctx.beginPath();
+    ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2);
+    ctx.fill();
+    ex.r += 3;
+    if (ex.r > ex.maxR) explosions.splice(i, 1);
+  }
+
+  requestAnimationFrame(battleLoop);
+}
+
+function fitScale() {
+  const wrap = document.getElementById('scale-wrap');
+  const w = window.innerWidth;
+  if (w < 930) {
+    wrap.style.transform = `scale(${w / 930})`;
+  } else {
+    wrap.style.transform = 'none';
+  }
+}
+window.addEventListener('resize', fitScale);
+fitScale();
+loadState();
+</script>
+</body>
+</html>
