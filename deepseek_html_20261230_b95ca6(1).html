@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GROUND WAR: TANKS — Официальный портал</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; background: #121311; color: #e2e0d6;
+    font-family: Tahoma, Verdana, Arial, sans-serif; font-size: 12px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  #scaler {
+    width: 960px; height: 900px; background: #232520;
+    border: 2px solid #1a1c18;
+    box-shadow: 0 0 40px #000, inset 0 0 0 1px #474b40;
+    display: flex; flex-direction: column; overflow: hidden;
+    transform-origin: center center; position: relative;
+  }
+
+  .top-plate {
+    height: 110px;
+    background:
+      radial-gradient(circle at 18% 45%, rgba(255,120,0,0.22), transparent 35%),
+      linear-gradient(180deg, #3c3f38 0%, #262822 45%, #191b17 100%);
+    border-bottom: 3px solid #11120f;
+    box-shadow: inset 0 1px 0 #6d7264, inset 0 -2px 6px #000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 18px; position: relative; overflow: hidden;
+  }
+  .top-plate::before {
+    content: "";
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      -35deg,
+      rgba(240,140,0,0.13) 0px, rgba(240,140,0,0.13) 14px,
+      rgba(0,0,0,0.35) 14px, rgba(0,0,0,0.35) 28px
+    );
+    clip-path: polygon(0 0, 46% 0, 38% 100%, 0 100%);
+    pointer-events: none;
+  }
+
+  .brand-wrap { display: flex; align-items: center; gap: 14px; z-index: 2; }
+  .metal-logo {
+    background: linear-gradient(180deg, #52564c 0%, #2b2e27 50%, #1b1d18 100%);
+    border: 2px solid #7c8272;
+    box-shadow: 0 0 0 2px #161814, inset 0 2px 4px rgba(255,255,255,0.18), inset 0 -3px 6px #000;
+    padding: 6px 14px 6px 10px;
+    display: flex; align-items: center; gap: 10px;
+    position: relative;
+  }
+  .metal-logo::before, .metal-logo::after {
+    content: ""; position: absolute; width: 5px; height: 5px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #bbb, #333);
+    box-shadow: 0 1px 1px #000;
+  }
+  .metal-logo::before { top: 4px; left: 4px; }
+  .metal-logo::after { bottom: 4px; right: 4px; }
+
+  .logo-text-main {
+    font-size: 22px; font-weight: 900; letter-spacing: 1px; line-height: 0.95;
+    color: #e6e2d3;
+    text-shadow: 0 2px 0 #2b1a08, 0 3px 3px #000, 0 -1px 0 #fff;
+    font-family: Impact, Tahoma, sans-serif;
+  }
+  .logo-text-main span { color: #ff9d1e; }
+  .logo-sub {
+    font-size: 9px; color: #c5a34f; letter-spacing: 1.5px; text-transform: uppercase;
+    text-shadow: 1px 1px 0 #000; margin-top: 2px;
+  }
+
+  .play-box { display: flex; align-items: center; gap: 10px; z-index: 2; }
+  .btn-play-big {
+    background: linear-gradient(180deg, #ff5a36 0%, #d61f0c 45%, #8c0d04 100%);
+    border: 2px solid #ff9b80;
+    box-shadow: 0 0 0 3px #3a281e, 0 4px 10px #000, inset 0 2px 3px rgba(255,255,255,0.45);
+    color: #fff; font-size: 23px; font-weight: 900; letter-spacing: 1px;
+    padding: 10px 30px; cursor: pointer; text-transform: uppercase;
+    text-shadow: 0 2px 2px #4a0600;
+    font-family: Impact, Tahoma, sans-serif;
+    transform: skewX(-6deg);
+  }
+  .btn-play-big:hover { filter: brightness(1.1); }
+  .btn-play-big:active { transform: skewX(-6deg) translateY(2px); }
+
+  .login-strip {
+    display: flex; flex-direction: column; align-items: flex-end; gap: 4px; z-index: 2;
+    font-size: 10px; color: #b8b6a8;
+  }
+  .user-pill {
+    background: linear-gradient(180deg, #171915 0%, #242720 100%);
+    border: 1px solid #5b6050; padding: 4px 10px;
+    box-shadow: inset 0 1px 4px #000;
+    display: flex; gap: 10px; align-items: center;
+  }
+  .gold-txt { color: #f5c342; font-weight: bold; }
+  .rub-txt { color: #7cd458; font-weight: bold; }
+
+  .nav-strip {
+    height: 38px;
+    background: linear-gradient(180deg, #33362f 0%, #1f221c 100%);
+    border-bottom: 2px solid #10120e;
+    box-shadow: inset 0 1px 0 #585c4e;
+    display: flex; align-items: center; padding: 0 14px; gap: 6px;
+  }
+  .nav-tab {
+    background: linear-gradient(180deg, #474b40 0%, #2a2d25 100%);
+    border: 1px solid #666b5a; border-bottom: none;
+    color: #e4e1d4; padding: 7px 15px; font-weight: bold; font-size: 11px;
+    cursor: pointer; text-transform: uppercase; text-shadow: 0 1px 1px #000;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .nav-tab:hover { border-color: #f0a120; color: #ffd67a; }
+  .nav-tab.active {
+    background: linear-gradient(180deg, #7a6230 0%, #4a3916 100%);
+    border-color: #ffb833; color: #fff;
+  }
+  .nav-tab .arrow { color: #e59d1b; font-size: 9px; }
+
+  .nav-hazard-right {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    font-size: 10px; color: #9fa390;
+  }
+
+  .main-grid { flex: 1; display: flex; gap: 12px; padding: 12px 14px; overflow: hidden; background: #232520; }
+  .left-col { flex: 1; overflow-y: auto; padding-right: 4px; display: flex; flex-direction: column; gap: 10px; }
+  .right-col { width: 258px; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 2px; }
+
+  .guide-panel {
+    background: #262823;
+    border: 2px solid #4e5246;
+    box-shadow: 0 0 0 1px #141612, inset 0 0 18px rgba(0,0,0,0.65);
+    position: relative; padding: 14px 16px;
+  }
+  .guide-panel::before, .guide-panel::after {
+    content: ""; position: absolute; width: 8px; height: 8px;
+    border: 2px solid #787e6c; background: #2b2e26; box-shadow: 0 1px 2px #000;
+  }
+  .guide-panel::before { top: 4px; left: 4px; }
+  .guide-panel::after { top: 4px; right: 4px; }
+
+  .panel-head {
+    background: linear-gradient(180deg, #3a3d34 0%, #242620 100%);
+    border: 1px solid #5b6050;
+    padding: 6px 12px; margin: -6px -6px 12px -6px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: inset 0 1px 0 #6d7361;
+  }
+  .panel-head h2 {
+    font-size: 14px; color: #f1c454; text-transform: uppercase;
+    letter-spacing: 0.8px; text-shadow: 0 1px 2px #000;
+  }
+  .panel-head .sub-badge {
+    font-size: 10px; color: #dcd8c8; background: #191b16;
+    border: 1px solid #535747; padding: 2px 8px;
+  }
+
+  .guide-text {
+    background: #1e201c;
+    border: 1px solid #3a3e33;
+    padding: 12px 14px;
+    color: #cfcdc0; line-height: 1.6; font-size: 12px;
+    box-shadow: inset 0 0 10px #000;
+  }
+  .guide-text h3 {
+    color: #fff; font-size: 16px; font-weight: bold; text-align: center;
+    margin-bottom: 10px; text-shadow: 0 1px 2px #000;
+  }
+  .guide-text b { color: #e8b948; }
+
+  .btn-client-gold {
+    background: linear-gradient(180deg, #f7d23e 0%, #c99816 48%, #8a6708 100%);
+    border: 2px solid #fff0a8;
+    box-shadow: 0 0 0 2px #3d3214, 0 4px 0 #4c3b0c, inset 0 2px 2px rgba(255,255,255,0.6);
+    color: #241a00; font-weight: 900; font-size: 15px;
+    padding: 12px 20px; cursor: pointer; text-transform: uppercase;
+    display: inline-flex; align-items: center; gap: 12px;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.45);
+  }
+  .btn-client-gold:hover { filter: brightness(1.07); }
+  .btn-client-gold:active { transform: translateY(2px); box-shadow: 0 0 0 2px #3d3214, 0 2px 0 #4c3b0c; }
+
+  .btn-tap-green {
+    width: 100%; padding: 15px;
+    background: linear-gradient(180deg, #6fb83e 0%, #44821d 50%, #2a570d 100%);
+    border: 2px solid #b4f285;
+    box-shadow: 0 0 0 2px #1b3309, 0 4px 0 #162907, inset 0 2px 3px rgba(255,255,255,0.4);
+    color: #fff; font-size: 20px; font-weight: 900; cursor: pointer;
+    text-shadow: 0 2px 2px #153004; display: flex; align-items: center; justify-content: center; gap: 10px;
+  }
+  .btn-tap-green:active { transform: translateY(2px); box-shadow: 0 0 0 2px #1b3309, 0 2px 0 #162907; }
+
+  .btn-metal {
+    background: linear-gradient(180deg, #565b4c 0%, #33372c 50%, #21241c 100%);
+    border: 1px solid #838a74; box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 2px 3px #000;
+    color: #eee; padding: 5px 11px; font-size: 11px; font-weight: bold; cursor: pointer;
+  }
+  .btn-metal:hover { border-color: #f5c342; color: #fff; }
+
+  .btn-orange {
+    background: linear-gradient(180deg, #ff8b26 0%, #cc4b00 55%, #8a2b00 100%);
+    border: 1px solid #ffc275; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 0 #4a1600;
+    color: #fff; padding: 6px 12px; font-weight: bold; font-size: 11px; cursor: pointer;
+    text-shadow: 0 1px 1px #000;
+  }
+  .btn-gold {
+    background: linear-gradient(180deg, #dba625 0%, #9c6e0d 55%, #694803 100%);
+    border: 1px solid #ffe07d; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 0 #3d2900;
+    color: #fff; padding: 6px 12px; font-weight: bold; font-size: 11px; cursor: pointer;
+    text-shadow: 0 1px 1px #000;
+  }
+
+  .side-banner {
+    height: 58px; border: 2px solid #6b7060;
+    box-shadow: 0 0 0 1px #141612, 0 3px 8px #000, inset 0 1px 0 rgba(255,255,255,0.35);
+    cursor: pointer; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px 0 10px;
+    transition: transform 0.08s, filter 0.1s;
+  }
+  .side-banner:hover { filter: brightness(1.1); transform: translateX(-2px); }
+  .side-banner:active { transform: scale(0.99); }
+
+  .banner-label {
+    font-weight: 900; font-size: 13px; text-transform: uppercase;
+    color: #fff; text-shadow: 0 2px 3px #000, 1px 1px 0 #000;
+    text-align: right; line-height: 1.1; z-index: 2; margin-left: auto;
+  }
+  .banner-label small { display: block; font-size: 9px; font-weight: bold; color: #f2e6b8; }
+
+  .b-cash   { background: linear-gradient(90deg, #2b4224 0%, #6f8a2c 45%, #f0a81d 100%); }
+  .b-tech   { background: linear-gradient(90deg, #3a1c18 0%, #9c2a1e 48%, #e85a24 100%); }
+  .b-guide  { background: linear-gradient(90deg, #263316 0%, #567a1e 52%, #9ab025 100%); }
+  .b-vip    { background: linear-gradient(90deg, #4d3508 0%, #b57c12 45%, #ffd24a 100%); }
+  .b-gold   { background: linear-gradient(90deg, #38163a 0%, #82378a 48%, #c76ad1 100%); }
+  .b-vet    { background: linear-gradient(90deg, #4a1210 0%, #9e261b 45%, #e0a22b 100%); }
+  .b-desert { background: linear-gradient(90deg, #4a2a10 0%, #b07020 48%, #f0c050 100%); }
+  .b-ger    { background: linear-gradient(90deg, #26282a 0%, #5a5e62 45%, #d0a02a 100%); }
+
+  .b-ico {
+    width: 44px; height: 44px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle, rgba(255,255,255,0.25), rgba(0,0,0,0.35));
+    border: 1px solid rgba(255,255,255,0.35); border-radius: 4px;
+    font-size: 22px; box-shadow: inset 0 0 6px #000;
+  }
+
+  .media-box {
+    background: #111;
+    border: 2px solid #5b6050;
+    box-shadow: 0 0 0 1px #141612, inset 0 0 12px #000;
+    padding: 6px;
+  }
+  .media-box .media-title {
+    font-size: 11px; font-weight: bold; color: #d8d4c4; text-transform: uppercase;
+    margin-bottom: 5px; display: flex; justify-content: space-between;
+  }
+  .media-screen {
+    height: 66px; background: radial-gradient(circle at 50% 45%, #2b2e25, #12140f);
+    border: 1px solid #3c4034;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-size: 10px; color: #9fa390; padding: 6px;
+  }
+
+  /* Переключатель наций (флаги как на скриншоте) */
+  .nation-bar {
+    display: flex; gap: 10px; justify-content: center; align-items: center;
+    background: #141612; border: 1px solid #3d4134; padding: 8px 10px; margin-bottom: 10px;
+    box-shadow: inset 0 0 12px #000;
+  }
+  .nation-btn {
+    width: 86px; height: 46px; cursor: pointer; position: relative;
+    border: 2px solid #4d5144; background: #1e201a;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: inset 0 0 8px #000;
+    transition: 0.12s; padding: 0;
+  }
+  .nation-btn:hover { border-color: #f0b429; filter: brightness(1.1); }
+  .nation-btn.active {
+    border-color: #ffd24a;
+    box-shadow: 0 0 12px rgba(255,200,60,0.55), inset 0 0 8px #000;
+    transform: scale(1.04);
+  }
+  .flag-ussr {
+    width: 64px; height: 36px;
+    background: linear-gradient(180deg, #b81d13 0%, #8f140c 100%);
+    position: relative; border: 1px solid #ffd24a;
+  }
+  .flag-ussr::after {
+    content: "★"; position: absolute; left: 6px; top: 6px;
+    color: #ffd24a; font-size: 18px; text-shadow: 0 1px 2px #000;
+  }
+  .flag-ger {
+    width: 64px; height: 36px;
+    background: linear-gradient(180deg, #1a1a1a 0%, #1a1a1a 33%, #b81d13 33%, #b81d13 66%, #e0b020 66%, #e0b020 100%);
+    position: relative; border: 1px solid #ffd24a;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .flag-ger::after {
+    content: "🦅"; font-size: 16px; text-shadow: 0 1px 2px #000;
+    background: rgba(255,255,255,0.15); padding: 0 4px; border-radius: 3px;
+  }
+  .nation-name {
+    display: block; text-align: center; font-size: 10px; font-weight: bold;
+    color: #d5d3c8; margin-top: 3px; text-transform: uppercase;
+  }
+  .nation-btn.active + .nation-name,
+  .nation-wrap.active .nation-name { color: #ffd24a; }
+  .nation-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  .tree-tier {
+    display: flex; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px dashed #3d4134;
+  }
+  .tier-num {
+    width: 28px; text-align: center; font-weight: bold; color: #f1c454;
+    background: #151712; border: 1px solid #4c5140; padding: 4px 0; flex-shrink: 0;
+  }
+  .tree-cards { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+  .tank-node {
+    background: linear-gradient(180deg, #2a2d24 0%, #191b15 100%);
+    border: 1px solid #505545; padding: 5px 7px; width: 158px;
+    cursor: pointer; font-size: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+  .tank-node.owned { border-color: #74c446; background: #1f2b18; }
+  .tank-node.selected { border: 2px solid #f5c342; background: #332e1c; }
+  .tank-node.prem { border-color: #d69d27; background: #2d2414; }
+  .tank-name { font-weight: bold; color: #fff; font-size: 11px; margin-bottom: 2px; }
+  .tank-stats { color: #b0b4a2; line-height: 1.3; }
+
+  #berlinCanvas {
+    width: 100%; height: 380px; background: #2a2823; border: 2px solid #5b6050;
+    cursor: crosshair; display: block; box-shadow: inset 0 0 15px #000;
+  }
+  .battle-hud {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+    background: #151712; border: 1px solid #4a4f3e; padding: 6px 10px; margin-bottom: 6px; font-size: 11px;
+  }
+  .map-selector { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .map-btn {
+    flex: 1; min-width: 150px; padding: 8px 10px; text-align: left;
+    background: linear-gradient(180deg, #363a2e 0%, #20231b 100%);
+    border: 1px solid #565b49; color: #d5d3c8; cursor: pointer; font-size: 11px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.12);
+  }
+  .map-btn b { display: block; color: #fff; font-size: 12px; margin-bottom: 2px; }
+  .map-btn small { color: #a7ab98; font-size: 10px; }
+  .map-btn.active { border-color: #f5c342; background: linear-gradient(180deg, #594a24 0%, #332b16 100%); }
+  .map-btn.active b { color: #ffd55e; }
+
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #181a15; border-left: 1px solid #2e3228; }
+  ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #5b604e, #3a3e32); border: 1px solid #777d68; }
+
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.88);
+    display: flex; align-items: center; justify-content: center; z-index: 1000;
+  }
+  #regModal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.86);
+    display: flex; align-items: center; justify-content: center; z-index: 999;
+  }
+  .modal-box {
+    width: 390px;
+    background: linear-gradient(180deg, #34372f 0%, #22251d 100%);
+    border: 2px solid #f0b429;
+    box-shadow: 0 0 0 3px #141611, 0 0 35px #000;
+    padding: 18px;
+  }
+  .inp {
+    width: 100%; padding: 7px 9px; background: #11130e;
+    border: 1px solid #5b604d; color: #fff; margin: 4px 0 10px;
+  }
+  .bank-card {
+    background: linear-gradient(135deg, #333f29 0%, #171c12 100%);
+    border: 1px solid #87946f; padding: 14px; margin-bottom: 10px;
+    box-shadow: inset 0 0 12px #000;
+  }
+  .hidden { display: none !important; }
+
+  .stat-strip {
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+    background: #171914; border: 1px solid #44483a; padding: 8px 10px; margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- МОДАЛКА РЕГИСТРАЦИИ -->
+<div id="regModal">
+  <div class="modal-box">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+      <div style="width:26px;height:26px;background:#d82818;border:2px solid #ff9d80;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;">★</div>
+      <div>
+        <div style="font-size:16px;font-weight:900;color:#f5c342;">РЕГИСТРАЦИЯ БОЙЦА</div>
+        <div style="font-size:10px;color:#b2b6a4;">GROUND WAR: TANKS — Официальный портал</div>
+      </div>
+    </div>
+    <label>Позывной (никнейм):</label>
+    <input id="regNick" class="inp" placeholder="Например: Tankist_1945" maxlength="18" value="Гвардеец">
+    <label>Виртуальная карта (16 цифр):</label>
+    <div style="display:flex;gap:5px;">
+      <input id="regCard" class="inp" placeholder="0000 0000 0000 0000" maxlength="19">
+      <button class="btn-metal" style="height:31px;margin-top:4px;" onclick="genCard()">Случайный</button>
+    </div>
+    <button class="btn-client-gold" style="width:100%;justify-content:center;padding:10px;font-size:14px;margin-top:6px;" onclick="finishReg()">
+      ВОЙТИ В АНГАР
+    </button>
+  </div>
+</div>
+
+<!-- ОЧЕРЕДЬ НА РЕГИСТРАЦИЮ 5 СЕКУНД -->
+<div id="queueModal" class="modal-overlay hidden">
+  <div class="modal-box" style="text-align:center;">
+    <div style="font-size:16px;font-weight:900;color:#f5c342;margin-bottom:4px;">ОЧЕРЕДЬ НА РЕГИСТРАЦИЮ</div>
+    <div style="font-size:11px;color:#b2b6a4;margin-bottom:10px;">Штаб проверяет данные бойца...</div>
+    <div id="queueNum" style="font-size:44px;font-weight:900;color:#fff;line-height:1;text-shadow:0 3px 6px #000;">5</div>
+    <div style="height:14px;background:#111;border:1px solid #666;margin:12px 0;box-shadow:inset 0 0 6px #000;">
+      <div id="queueBar" style="height:100%;width:0%;background:linear-gradient(90deg,#6fb83e,#f5c342);transition:width 0.9s;"></div>
+    </div>
+    <div id="queueText" style="font-size:12px;color:#cfcdc0;">Позиция в очереди: 5</div>
+  </div>
+</div>
+
+<div id="scaler">
+
+  <div class="top-plate">
+    <div class="brand-wrap">
+      <div class="metal-logo">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <polygon points="22,2 27,15 41,15 30,24 34,39 22,30 10,39 14,24 3,15 17,15" fill="#c92818" stroke="#ffd86b" stroke-width="2"/>
+          <circle cx="22" cy="22" r="6" fill="#f5c342"/>
+        </svg>
+        <div>
+          <div class="logo-text-main">GROUND WAR <span>TANKS</span></div>
+          <div class="logo-sub">БРОНЕТАНКОВЫЙ ПОРТАЛ • 1941–1945</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="play-box">
+      <button class="btn-play-big" onclick="switchTab('berlin')">ИГРАТЬ</button>
+      <div class="login-strip">
+        <div class="user-pill">
+          <span>Боец: <b id="uiNick" style="color:#fff;">---</b></span>
+          <span id="uiVipBadge" class="gold-txt"></span>
+        </div>
+        <div class="user-pill">
+          <span>Кошелёк: <span id="uiRub" class="rub-txt">0 ₽</span></span>
+          <span>Карта: <span id="uiCardBal" style="color:#8ec7ff;">0 ₽</span></span>
+          <span>ЗО: <span id="uiGold" class="gold-txt">0</span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-strip">
+    <button class="nav-tab active" id="nav-garage" onclick="switchTab('garage')">ОБ ИГРЕ / ГАРАЖ <span class="arrow">▼</span></button>
+    <button class="nav-tab" id="nav-ussr" onclick="switchTab('ussr')">ДЕРЕВО НАЦИЙ <span class="arrow">▼</span></button>
+    <button class="nav-tab" id="nav-berlin" onclick="switchTab('berlin')">БОЙ: ФРОНТ <span class="arrow">▼</span></button>
+    <button class="nav-tab" id="nav-modules" onclick="switchTab('modules')">МОДУЛИ И VIP <span class="arrow">▼</span></button>
+    <button class="nav-tab" id="nav-bank" onclick="switchTab('bank')">ПОПОЛНИТЬ СЧЕТ <span class="arrow">▼</span></button>
+    <div class="nav-hazard-right">
+      <span>VIP: <b id="uiVipDays" style="color:#ffd24a;">0 дн.</b></span>
+      <span>|</span>
+      <span>Уничтожено: <b id="uiKillsTop" style="color:#7cd458;">0</b></span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div class="left-col">
+
+      <!-- ГАРАЖ -->
+      <div id="tab-garage" class="guide-panel">
+        <div class="panel-head">
+          <h2>ГИД НОВИЧКА / ГАРАЖ</h2>
+          <span class="sub-badge" id="uiActiveTankTop">Танк: МС-1 (I ур.)</span>
+        </div>
+
+        <div class="guide-text" style="margin-bottom:12px;">
+          <h3>Регистрация и боевой пост: как начать играть</h3>
+          <p style="margin-bottom:8px;">
+            Добро пожаловать в <b>GROUND WAR: TANKS</b>! Вы попадаете в <b>Ангар</b>, где стоит ваш первый танк.
+            Нажимайте кнопку <b>ТАП-ТАП</b> для получения боевых выплат в кошелёк, переводите средства на карту
+            и исследуйте технику СССР и Германии от I до XI уровня.
+          </p>
+          <div class="stat-strip">
+            <div>Доход за тап: <b id="uiTapPower" class="rub-txt">1 ₽</b></div>
+            <div>Урон орудия: <b id="uiTankDmg" style="color:#ff8a65;">25</b></div>
+            <div>Перезарядка: <b id="uiTankRld" style="color:#8ec7ff;">1.10 с</b></div>
+            <div>Броня: <b id="uiTankHp" style="color:#f5c342;">100 HP</b></div>
+          </div>
+        </div>
+
+        <div style="text-align:center;margin-bottom:14px;">
+          <button class="btn-client-gold" onclick="doTap()" style="min-width:320px;justify-content:center;">
+            <span style="font-size:20px;">⬇</span>
+            <span>ТАП-ТАП (+<span id="btnTapVal">1</span> ₽)</span>
+          </button>
+        </div>
+
+        <div class="guide-text">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <b style="color:#f1c454;">ЖУРНАЛ ОПЕРАЦИЙ</b>
+            <button class="btn-metal" onclick="saveGame()">Сохранить прогресс</button>
+          </div>
+          <div id="logBox" style="height:180px;overflow-y:auto;background:#141611;border:1px solid #393d30;padding:8px;font-size:11px;line-height:1.5;color:#b8bcab;"></div>
+        </div>
+      </div>
+
+      <!-- ДЕРЕВО НАЦИЙ (СССР + ГЕРМАНИЯ) -->
+      <div id="tab-ussr" class="guide-panel hidden">
+        <div class="panel-head">
+          <h2>ДЕРЕВО РАЗВИТИЯ ТЕХНИКИ</h2>
+          <span class="sub-badge">Кликните по танку для покупки/выбора</span>
+        </div>
+
+        <!-- Переключатель наций (флаги) -->
+        <div class="nation-bar">
+          <div class="nation-wrap" onclick="selectNation('ussr')">
+            <button id="nat-btn-ussr" class="nation-btn active" title="СССР">
+              <div class="flag-ussr"></div>
+            </button>
+            <span class="nation-name">СССР</span>
+          </div>
+          <div class="nation-wrap" onclick="selectNation('germany')">
+            <button id="nat-btn-germany" class="nation-btn" title="Германия">
+              <div class="flag-ger"></div>
+            </button>
+            <span class="nation-name">Германия</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <div id="premHeader" style="color:#f5c342;font-weight:bold;font-size:11px;margin-bottom:4px;">ПРЕМИУМ БОЕВЫЕ МАШИНЫ (ЗА ЗОЛОТО)</div>
+          <div id="premList" class="tree-cards"></div>
+        </div>
+        <div id="regHeader" style="color:#9be370;font-weight:bold;font-size:11px;margin:10px 0 4px;">ОБЫЧНЫЕ БОЕВЫЕ МАШИНЫ (I – XI УРОВНИ)</div>
+        <div id="treeList" style="max-height:400px;overflow-y:auto;padding-right:4px;"></div>
+      </div>
+
+      <!-- БОЙ -->
+      <div id="tab-berlin" class="guide-panel hidden">
+        <div class="panel-head">
+          <h2>ОПЕРАЦИЯ: <span id="battleMapTitle" style="color:#fff;">БЕРЛИН</span></h2>
+          <span class="sub-badge" id="battleTankLabel">Ваш танк: МС-1</span>
+        </div>
+
+        <div class="map-selector">
+          <button id="map-btn-berlin" class="map-btn active" onclick="selectMap('berlin')">
+            <b>БЕРЛИН — РЕЙХСТАГ</b>
+            <small>Городские руины • Стандарт (x1.0)</small>
+          </button>
+          <button id="map-btn-moscow" class="map-btn" onclick="selectMap('moscow')">
+            <b>МОСКВА — КРЕМЛЬ</b>
+            <small>Мороз -25°C • Награда +50%</small>
+          </button>
+          <button id="map-btn-elkartfag" class="map-btn" onclick="selectMap('elkartfag')">
+            <b>ЭЛЬ-КАРФАГ — ПУСТЫНЯ</b>
+            <small>Жара +45°C • Награда +25%</small>
+          </button>
+        </div>
+
+        <div class="battle-hud">
+          <div>Броня: <b id="bHp" style="color:#9be370;">100/100</b></div>
+          <div>Волна: <b id="bWave" style="color:#e5b842;">1</b> | Уничтожено: <b id="bKills">0</b></div>
+          <div>Орудие: <b id="bReload" style="color:#8ec7ff;">ГОТОВО</b></div>
+          <div style="display:flex;gap:5px;">
+            <button class="btn-metal" id="btnAmmo" onclick="toggleAmmo()">Снаряд: ББ</button>
+            <button class="btn-gold" onclick="artStrike()">Артудар (5 ЗО)</button>
+            <button class="btn-metal" onclick="repairBattle()">Ремонт (50 ₽)</button>
+          </div>
+        </div>
+
+        <canvas id="berlinCanvas" width="660" height="400"></canvas>
+        <div style="font-size:10px;color:#a7ab98;margin-top:6px;">
+          Наводите прицел на вражеские танки и стреляйте (клик). Попадание в башню — критическое и может вызвать <b style="color:#ffd24a;">ВЗРЫВ БОЕКОМПЛЕКТА</b>!
+        </div>
+      </div>
+
+      <!-- МОДУЛИ -->
+      <div id="tab-modules" class="guide-panel hidden">
+        <div class="panel-head">
+          <h2>МОДУЛИ, VIP-АККАУНТ И ЗОЛОТО</h2>
+          <span class="sub-badge">Улучшение техники</span>
+        </div>
+
+        <div class="guide-text" style="margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #383c2e;">
+            <div>
+              <b>Усиленные приводы наводки (Ур. <span id="upgLvl">1</span>)</b>
+              <div style="font-size:10px;color:#a7ab98;">+2 ₽ к базовому доходу за тап</div>
+            </div>
+            <button class="btn-orange" onclick="buyUpg()">Улучшить (<span id="upgCost">50</span> ₽)</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;">
+            <div>
+              <b>Обмен Золота на боевой опыт</b>
+              <div style="font-size:10px;color:#a7ab98;">10 ЗО = +1 ₽ к базовому доходу за тап</div>
+            </div>
+            <button class="btn-gold" onclick="exchangeGold()">Обменять 10 ЗО</button>
+          </div>
+        </div>
+
+        <div class="panel-head" style="margin-top:14px;">
+          <h2>VIP-АККАУНТ И ПАКЕТЫ ЗОЛОТА</h2>
+        </div>
+        <div class="guide-text">
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #383c2e;">
+            <div>
+              <b class="gold-txt">VIP-Статус на 7 дней (Множитель 2x за тап и бой)</b>
+              <div style="font-size:10px;color:#a7ab98;">Удваивает все зарабатываемые рубли</div>
+            </div>
+            <button class="btn-gold" onclick="buyVip()">Купить (499 ₽ с карты)</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;">
+            <div>
+              <b class="gold-txt">Сундук Золота (+150 ЗО)</b>
+              <div style="font-size:10px;color:#a7ab98;">Для покупки премиум-танков и подкалиберных снарядов</div>
+            </div>
+            <button class="btn-gold" onclick="buyGoldPack()">Купить (299 ₽ с карты)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- БАНК -->
+      <div id="tab-bank" class="guide-panel hidden">
+        <div class="panel-head">
+          <h2>ПОЛЕВОЙ БАНК И ВИРТУАЛЬНАЯ КАРТА</h2>
+          <span class="sub-badge">Счёт бойца</span>
+        </div>
+        <div class="bank-card">
+          <div style="font-size:10px;color:#a7ab98;">GROUND WAR BANK // VIRTUAL CARD</div>
+          <div id="cardNumShow" style="font-size:18px;font-weight:bold;letter-spacing:2px;color:#fff;margin:10px 0;">0000 0000 0000 0000</div>
+          <div style="display:flex;justify-content:space-between;">
+            <span>Владелец: <b id="cardHolderShow">---</b></span>
+            <span>Баланс карты: <b id="cardBalBig" style="color:#8ec7ff;">0 ₽</b></span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn-client-gold" style="padding:9px 16px;font-size:12px;" onclick="topupCard(1000)">
+            Пополнить карту (+1 000 ₽)
+          </button>
+          <button class="btn-tap-green" style="padding:9px 16px;font-size:12px;width:auto;" onclick="withdrawToCard()">
+            Вывести кошелёк на карту
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div class="right-col">
+      <div class="side-banner b-cash" onclick="switchTab('bank')">
+        <div class="b-ico">💳</div>
+        <div class="banner-label">ПОПОЛНИТЬ СЧЕТ</div>
+      </div>
+
+      <div class="side-banner b-tech" onclick="switchTab('garage')">
+        <div class="b-ico">🔧</div>
+        <div class="banner-label">ТЕХ. ПОДДЕРЖКА</div>
+      </div>
+
+      <div class="side-banner b-guide" onclick="switchTab('ussr'); selectNation('ussr');">
+        <div class="b-ico">🚜</div>
+        <div class="banner-label">ВЕТКА СССР<small>ТАНКИ I–XI УР.</small></div>
+      </div>
+
+      <div class="side-banner b-ger" onclick="switchTab('ussr'); selectNation('germany');">
+        <div class="b-ico">🦅</div>
+        <div class="banner-label">ВЕТКА ГЕРМАНИИ<small>Pz.Kpfw. I–XI + ПРЕМ</small></div>
+      </div>
+
+      <div class="side-banner b-vip" onclick="switchTab('modules')">
+        <div class="b-ico">👑</div>
+        <div class="banner-label">VIP-АККАУНТ</div>
+      </div>
+
+      <div class="side-banner b-gold" onclick="switchTab('modules')">
+        <div class="b-ico">🪙</div>
+        <div class="banner-label">УСЛУГИ ЗА ЗОЛОТО</div>
+      </div>
+
+      <div class="side-banner b-desert" onclick="switchTab('berlin'); selectMap('elkartfag');">
+        <div class="b-ico">🌴</div>
+        <div class="banner-label">ЭЛЬ-КАРФАГ<small>ПУСТЫННЫЙ ФРОНТ</small></div>
+      </div>
+
+      <div class="side-banner b-vet" onclick="switchTab('berlin')">
+        <div class="b-ico">🎖</div>
+        <div class="banner-label">СТАТУС ВЕТЕРАНА<small>БЕРЛИН / МОСКВА</small></div>
+      </div>
+
+      <div class="media-box">
+        <div class="media-title">
+          <span>МЕДИА</span>
+          <span style="color:#f0b429;">● LIVE</span>
+        </div>
+        <div class="media-screen" onclick="switchTab('berlin')" style="cursor:pointer;">
+          <div>
+            <b style="color:#f5c342;display:block;margin-bottom:3px;">БОЕВОЙ ПОЛИГОН</b>
+            Нажмите, чтобы открыть бой и выбрать карту
+          </div>
+        </div>
+      </div>
+
+      <div class="side-banner b-tech" onclick="resetAcc()" style="height:46px;">
+        <div class="b-ico" style="width:34px;height:34px;font-size:16px;">🚪</div>
+        <div class="banner-label" style="font-size:11px;">СМЕНИТЬ БОЙЦА</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== ВЕТКА СССР =====
+const USSR_TANKS = [
+  { id:'t127', name:'Т-127', tier:0, prem:true, cost:80, dmg:42, rld:0.85, hp:160, bonus:4 },
+  { id:'t3485e', name:'Т-34-85Э', tier:0, prem:true, cost:150, dmg:95, rld:0.95, hp:340, bonus:12 },
+  { id:'su12244', name:'СУ-122-44', tier:0, prem:true, cost:220, dmg:165, rld:1.25, hp:420, bonus:20 },
+  { id:'is6', name:'ИС-6', tier:0, prem:true, cost:350, dmg:210, rld:1.30, hp:680, bonus:35 },
+  { id:'obj279', name:'Объект 279', tier:0, prem:true, cost:600, dmg:360, rld:1.15, hp:1150, bonus:85 },
+  { id:'ms1', name:'МС-1', tier:1, cost:0, dmg:25, rld:1.10, hp:100, bonus:0 },
+  { id:'t26', name:'Т-26', tier:2, cost:120, dmg:35, rld:1.00, hp:130, bonus:2 },
+  { id:'bt2', name:'БТ-2', tier:2, cost:150, dmg:38, rld:0.90, hp:125, bonus:3 },
+  { id:'at1', name:'АТ-1', tier:2, cost:180, dmg:52, rld:1.15, hp:115, bonus:3 },
+  { id:'t46', name:'Т-46', tier:3, cost:350, dmg:48, rld:0.95, hp:170, bonus:5 },
+  { id:'bt7', name:'БТ-7', tier:3, cost:400, dmg:50, rld:0.85, hp:165, bonus:6 },
+  { id:'su76', name:'СУ-76', tier:3, cost:450, dmg:74, rld:1.10, hp:150, bonus:7 },
+  { id:'t28', name:'Т-28', tier:4, cost:900, dmg:68, rld:0.95, hp:240, bonus:10 },
+  { id:'a20', name:'А-20', tier:4, cost:950, dmg:65, rld:0.82, hp:220, bonus:11 },
+  { id:'su85b', name:'СУ-85Б', tier:4, cost:1100, dmg:105, rld:1.15, hp:200, bonus:13 },
+  { id:'kv1', name:'КВ-1', tier:5, cost:2400, dmg:95, rld:1.05, hp:380, bonus:18 },
+  { id:'t34', name:'Т-34', tier:5, cost:2200, dmg:88, rld:0.85, hp:310, bonus:17 },
+  { id:'su85', name:'СУ-85', tier:5, cost:2500, dmg:135, rld:1.15, hp:260, bonus:20 },
+  { id:'kv1s', name:'КВ-1С', tier:6, cost:5200, dmg:140, rld:1.20, hp:460, bonus:28 },
+  { id:'kv2', name:'КВ-2', tier:6, cost:5800, dmg:240, rld:1.75, hp:500, bonus:32 },
+  { id:'t3485', name:'Т-34-85', tier:6, cost:5000, dmg:120, rld:0.90, hp:410, bonus:27 },
+  { id:'su100', name:'СУ-100', tier:6, cost:5500, dmg:175, rld:1.20, hp:350, bonus:30 },
+  { id:'kv3', name:'КВ-3', tier:7, cost:11000, dmg:175, rld:1.25, hp:620, bonus:45 },
+  { id:'is', name:'ИС', tier:7, cost:11500, dmg:180, rld:1.20, hp:590, bonus:48 },
+  { id:'t43', name:'Т-43', tier:7, cost:10500, dmg:140, rld:0.85, hp:510, bonus:42 },
+  { id:'su152', name:'СУ-152', tier:7, cost:12000, dmg:285, rld:1.65, hp:460, bonus:52 },
+  { id:'kv4', name:'КВ-4', tier:8, cost:24000, dmg:210, rld:1.20, hp:820, bonus:75 },
+  { id:'is3', name:'ИС-3', tier:8, cost:26000, dmg:230, rld:1.25, hp:780, bonus:82 },
+  { id:'t44', name:'Т-44', tier:8, cost:23000, dmg:175, rld:0.82, hp:660, bonus:70 },
+  { id:'isu152', name:'ИСУ-152', tier:8, cost:27000, dmg:350, rld:1.60, hp:580, bonus:88 },
+  { id:'sti', name:'СТ-I', tier:9, cost:52000, dmg:265, rld:1.25, hp:1020, bonus:125 },
+  { id:'is8', name:'ИС-8', tier:9, cost:54000, dmg:275, rld:1.18, hp:950, bonus:130 },
+  { id:'t54', name:'Т-54', tier:9, cost:50000, dmg:215, rld:0.78, hp:840, bonus:120 },
+  { id:'obj704', name:'Объект 704', tier:9, cost:56000, dmg:410, rld:1.50, hp:740, bonus:140 },
+  { id:'obj277', name:'Объект 277', tier:10, cost:110000, dmg:320, rld:1.10, hp:1220, bonus:210 },
+  { id:'is7', name:'ИС-7', tier:10, cost:125000, dmg:345, rld:1.15, hp:1320, bonus:240 },
+  { id:'t62a', name:'Т-62А', tier:10, cost:105000, dmg:260, rld:0.70, hp:1040, bonus:195 },
+  { id:'obj268', name:'Объект 268', tier:10, cost:118000, dmg:490, rld:1.45, hp:920, bonus:230 },
+  { id:'t14', name:'Т-14 Армата', tier:11, cost:260000, dmg:450, rld:0.85, hp:1650, bonus:450 },
+  { id:'t90m', name:'Т-90М Прорыв', tier:11, cost:240000, dmg:410, rld:0.80, hp:1500, bonus:400 }
+];
+
+// ===== ВЕТКА ГЕРМАНИИ (СО СКРИНШОТА) =====
+const GERMANY_TANKS = [
+  // Премиум боевые машины (верхний ряд со скриншота)
+  { id:'de_pz38h', name:'Pz. 38H 735 (f)', tier:0, prem:true, cost:75, dmg:40, rld:0.82, hp:170, bonus:4 },
+  { id:'de_s35', name:'Pz.Kpfw. S35 739 (f)', tier:0, prem:true, cost:110, dmg:60, rld:0.88, hp:220, bonus:7 },
+  { id:'de_t25', name:'Pz.Kpfw. T 25', tier:0, prem:true, cost:145, dmg:85, rld:0.92, hp:290, bonus:11 },
+  { id:'de_t15', name:'Pz.Kpfw. T 15', tier:0, prem:true, cost:90, dmg:52, rld:0.75, hp:190, bonus:6 },
+  { id:'de_b2', name:'Pz.Kpfw. B2 740 (f)', tier:0, prem:true, cost:190, dmg:110, rld:1.10, hp:420, bonus:15 },
+  { id:'de_iii_k', name:'Pz.Kpfw. III K', tier:0, prem:true, cost:260, dmg:135, rld:0.95, hp:440, bonus:22 },
+  { id:'de_dicker', name:'Dicker Max', tier:0, prem:true, cost:330, dmg:215, rld:1.40, hp:350, bonus:28 },
+  { id:'de_iv_hyd', name:'Pz.Kpfw. IV Hydrostat', tier:0, prem:true, cost:420, dmg:185, rld:1.05, hp:520, bonus:36 },
+
+  // Обычные машины I–XI
+  // I
+  { id:'de_ltr', name:'Leichttraktor', tier:1, cost:0, dmg:24, rld:1.08, hp:100, bonus:0 },
+  // II
+  { id:'de_pz35t', name:'Pz.Kpfw. 35 (t)', tier:2, cost:130, dmg:36, rld:0.96, hp:135, bonus:2 },
+  { id:'de_pz2', name:'Pz.Kpfw. II', tier:2, cost:160, dmg:32, rld:0.72, hp:140, bonus:3 },
+  { id:'de_pz1c', name:'Pz.Kpfw. I Ausf. C', tier:2, cost:190, dmg:44, rld:0.78, hp:130, bonus:4 },
+  // III
+  { id:'de_pz38ta', name:'Pz.Kpfw. 38 (t) Ausf. A', tier:3, cost:380, dmg:52, rld:0.92, hp:180, bonus:6 },
+  { id:'de_pz3a', name:'Pz.Kpfw. III Ausf. A', tier:3, cost:410, dmg:50, rld:0.88, hp:190, bonus:6 },
+  { id:'de_pz2g', name:'Pz.Kpfw. II Ausf. G', tier:3, cost:360, dmg:46, rld:0.74, hp:175, bonus:5 },
+  { id:'de_wespe', name:'Wespe', tier:3, cost:440, dmg:85, rld:1.35, hp:130, bonus:8 },
+  // IV
+  { id:'de_pz38tf', name:'Pz.Kpfw. 38 (t) Ausf. F', tier:4, cost:920, dmg:74, rld:0.94, hp:260, bonus:10 },
+  { id:'de_pz3e', name:'Pz.Kpfw. III Ausf. E', tier:4, cost:980, dmg:72, rld:0.92, hp:270, bonus:11 },
+  { id:'de_pz4a', name:'Pz.Kpfw. IV Ausf. A', tier:4, cost:1050, dmg:80, rld:1.02, hp:280, bonus:12 },
+  { id:'de_marder2', name:'Marder II', tier:4, cost:1100, dmg:125, rld:1.22, hp:190, bonus:14 },
+  { id:'de_hetzer', name:'Hetzer', tier:4, cost:1150, dmg:118, rld:1.18, hp:230, bonus:14 },
+  // V
+  { id:'de_pz38tna', name:'Pz.Kpfw. 38 (t) n.A.', tier:5, cost:2300, dmg:96, rld:0.90, hp:350, bonus:18 },
+  { id:'de_pz3_4', name:'Pz.Kpfw. III/IV', tier:5, cost:2450, dmg:102, rld:0.94, hp:370, bonus:20 },
+  { id:'de_pz4d', name:'Pz.Kpfw. IV Ausf. D', tier:5, cost:2350, dmg:108, rld:1.05, hp:360, bonus:19 },
+  { id:'de_pz3g', name:'Pz.Kpfw. III Ausf. G', tier:5, cost:2500, dmg:100, rld:0.92, hp:380, bonus:20 },
+  { id:'de_stug3b', name:'StuG III Ausf. B', tier:5, cost:2600, dmg:142, rld:1.18, hp:330, bonus:22 },
+  // VI
+  { id:'de_vk3601', name:'VK 36.01 (H)', tier:6, cost:5200, dmg:148, rld:1.14, hp:540, bonus:28 },
+  { id:'de_pz3l', name:'Pz.Kpfw. III Ausf. L', tier:6, cost:4900, dmg:132, rld:0.88, hp:460, bonus:26 },
+  { id:'de_pz4f2', name:'Pz.Kpfw. IV Ausf. F2', tier:6, cost:5400, dmg:162, rld:1.12, hp:490, bonus:30 },
+  { id:'de_marder38t', name:'Marder 38T', tier:6, cost:5600, dmg:195, rld:1.28, hp:390, bonus:32 },
+  { id:'de_hummel', name:'Hummel', tier:6, cost:5700, dmg:240, rld:1.75, hp:350, bonus:34 },
+  { id:'de_jpz4', name:'Jagdpanzer IV', tier:6, cost:5500, dmg:185, rld:1.22, hp:420, bonus:31 },
+  // VII
+  { id:'de_vk3001', name:'VK 30.01 (H)', tier:7, cost:11200, dmg:188, rld:1.15, hp:690, bonus:46 },
+  { id:'de_panther1', name:'Panther I', tier:7, cost:12000, dmg:205, rld:1.06, hp:720, bonus:50 },
+  { id:'de_tiger1', name:'Tiger I', tier:7, cost:12500, dmg:225, rld:1.12, hp:780, bonus:54 },
+  { id:'de_pz4h', name:'Pz.Kpfw. IV Ausf. H', tier:7, cost:10800, dmg:175, rld:1.04, hp:640, bonus:44 },
+  { id:'de_jagdpanther', name:'Jagdpanther', tier:7, cost:12200, dmg:265, rld:1.28, hp:660, bonus:52 },
+  // VIII
+  { id:'de_tiger2', name:'Tiger II', tier:8, cost:25500, dmg:265, rld:1.22, hp:980, bonus:82 },
+  { id:'de_panther2', name:'Panther II', tier:8, cost:24000, dmg:235, rld:0.98, hp:860, bonus:76 },
+  { id:'de_indien', name:'Pz.Kpfw. Indien-Panzer', tier:8, cost:23000, dmg:210, rld:0.88, hp:800, bonus:72 },
+  { id:'de_ferdinand', name:'Ferdinand', tier:8, cost:27000, dmg:340, rld:1.40, hp:820, bonus:88 },
+  { id:'de_gwtiger', name:'GW Tiger', tier:8, cost:26500, dmg:390, rld:2.05, hp:600, bonus:84 },
+  // IX
+  { id:'de_e75', name:'E 75', tier:9, cost:54000, dmg:315, rld:1.26, hp:1260, bonus:130 },
+  { id:'de_e50', name:'E 50', tier:9, cost:52000, dmg:280, rld:0.95, hp:1120, bonus:124 },
+  { id:'de_pantherf', name:'Panther Ausf. F', tier:9, cost:50000, dmg:255, rld:0.86, hp:1040, bonus:118 },
+  { id:'de_jagdtiger', name:'Jagdtiger', tier:9, cost:56000, dmg:440, rld:1.52, hp:1050, bonus:138 },
+  { id:'de_gwtigerp', name:'GW Tiger P', tier:9, cost:55000, dmg:450, rld:2.15, hp:760, bonus:134 },
+  // X
+  { id:'de_e100', name:'E 100', tier:10, cost:118000, dmg:390, rld:1.32, hp:1580, bonus:215 },
+  { id:'de_e50m', name:'E 50 Ausf. M', tier:10, cost:112000, dmg:330, rld:0.88, hp:1340, bonus:205 },
+  { id:'de_leopard1', name:'Leopard 1', tier:10, cost:110000, dmg:315, rld:0.76, hp:1220, bonus:200 },
+  { id:'de_jpze100', name:'Jagdpanzer E 100', tier:10, cost:122000, dmg:540, rld:1.68, hp:1300, bonus:225 },
+  { id:'de_gwe100', name:'GW E Series', tier:10, cost:119000, dmg:560, rld:2.30, hp:900, bonus:220 },
+  // XI
+  { id:'de_vk7201', name:'VK 72.01 (K)', tier:11, cost:248000, dmg:480, rld:1.05, hp:1850, bonus:430 }
+];
+
+const ALL_TANKS = USSR_TANKS.concat(GERMANY_TANKS);
+
+const MAPS = {
+  berlin:    { name: 'БЕРЛИН',      rewardMult: 1.0,  enemyDmgMult: 1.0,  enemyHpMult: 1.0 },
+  moscow:    { name: 'МОСКВА',      rewardMult: 1.5,  enemyDmgMult: 1.2,  enemyHpMult: 1.15 },
+  elkartfag: { name: 'ЭЛЬ-КАРФАГ',  rewardMult: 1.25, enemyDmgMult: 1.1,  enemyHpMult: 1.1 }
+};
+
+const ENEMY_TYPES = {
+  berlin: [
+    { name:'Pz.IV H', hp:80, spd:0.70, w:66, h:30, rewR:40, rewG:1, color:'#5c6158' },
+    { name:'Panther G', hp:150, spd:0.55, w:74, h:34, rewR:85, rewG:2, color:'#6e6652' },
+    { name:'Tiger II (H)', hp:260, spd:0.40, w:82, h:38, rewR:160, rewG:4, color:'#4c5047' }
+  ],
+  moscow: [
+    { name:'Pz.38(t)', hp:70, spd:0.78, w:60, h:28, rewR:55, rewG:1, color:'#c8d0d8' },
+    { name:'Pz.III J', hp:115, spd:0.66, w:66, h:30, rewR:90, rewG:2, color:'#b8c0c8' },
+    { name:'Pz.IV F2', hp:180, spd:0.55, w:72, h:34, rewR:140, rewG:3, color:'#a0a8b0' }
+  ],
+  elkartfag: [
+    { name:'Sd.Kfz. 222', hp:70, spd:0.85, w:56, h:26, rewR:50, rewG:1, color:'#c8a86a' },
+    { name:'Pz.III L', hp:120, spd:0.65, w:68, h:30, rewR:95, rewG:2, color:'#b89a5a' },
+    { name:'Pz.IV G', hp:190, spd:0.52, w:74, h:34, rewR:150, rewG:3, color:'#a88a4a' },
+    { name:'Tiger I (Африка)', hp:300, spd:0.40, w:82, h:38, rewR:220, rewG:5, color:'#8a6a3a' }
+  ]
+};
+
+let state = {
+  nick: '', card: '', rub: 0, cardBal: 500, gold: 25, vipDays: 0,
+  upgLvl: 1, goldBonus: 0, owned: ['ms1'], activeTank: 'ms1', kills: 0,
+  nation: 'ussr'
+};
+
+const canvas = document.getElementById('berlinCanvas');
+const ctx = canvas.getContext('2d');
+
+let battle = {
+  active: false, map: 'berlin', playerHp: 100, maxHp: 100, wave: 1,
+  lastShot: 0, apcr: false, enemies: [], explosions: [], tracers: [],
+  ammoExplosions: [], floatingTexts: [], debris: [],
+  muzzleFlash: 0, screenFlash: 0, shake: 0,
+  mouseX: 330, mouseY: 200, tankId: 'ms1'
+};
+
+let queueTimer = null;
+
+function fitScaler() {
+  const s = document.getElementById('scaler');
+  const scale = Math.min(window.innerWidth / 960, window.innerHeight / 900);
+  s.style.transform = 'scale(' + scale + ')';
+}
+window.addEventListener('resize', fitScaler);
+fitScaler();
+
+function genCard() {
+  const parts = [];
+  for (let i = 0; i < 4; i++) parts.push(Math.floor(1000 + Math.random() * 9000));
+  document.getElementById('regCard').value = parts.join(' ');
+}
+
+function finishReg() {
+  const n = document.getElementById('regNick').value.trim();
+  let c = document.getElementById('regCard').value.trim();
+  if (!n) { alert('Введите позывной!'); return; }
+  if (!c || c.replace(/\s/g, '').length < 16) {
+    genCard();
+    c = document.getElementById('regCard').value.trim();
+  }
+  state.nick = n;
+  state.card = c || '4276 3800 1945 7712';
+  document.getElementById('regModal').classList.add('hidden');
+  startQueue();
+}
+
+function startQueue() {
+  const q = document.getElementById('queueModal');
+  const numEl = document.getElementById('queueNum');
+  const barEl = document.getElementById('queueBar');
+  const txtEl = document.getElementById('queueText');
+  q.classList.remove('hidden');
+
+  let left = 5;
+  const total = 5;
+  numEl.textContent = left;
+  barEl.style.width = '0%';
+  txtEl.textContent = 'Позиция в очереди: ' + left;
+
+  if (queueTimer) clearInterval(queueTimer);
+  queueTimer = setInterval(function () {
+    left--;
+    if (left <= 0) {
+      clearInterval(queueTimer);
+      queueTimer = null;
+      numEl.textContent = '0';
+      barEl.style.width = '100%';
+      txtEl.textContent = 'Регистрация подтверждена!';
+      setTimeout(function () {
+        q.classList.add('hidden');
+        addLog('Добро пожаловать на портал, боец ' + state.nick + '! Выдан стартовый танк МС-1.');
+        saveGame();
+        updateUI();
+      }, 350);
+    } else {
+      numEl.textContent = left;
+      txtEl.textContent = 'Позиция в очереди: ' + left;
+      barEl.style.width = ((total - left) / total * 100) + '%';
+    }
+  }, 1000);
+}
+
+function resetAcc() {
+  if (confirm('Сбросить текущий профиль и зарегистрировать нового бойца?')) {
+    localStorage.removeItem('gwt_ussr_v1');
+    location.reload();
+  }
+}
+
+function getTank() {
+  return ALL_TANKS.find(t => t.id === state.activeTank) || ALL_TANKS.find(t => t.id === 'ms1');
+}
+
+function getTapPower() {
+  const t = getTank();
+  const base = 1 + (state.upgLvl - 1) * 2 + state.goldBonus + t.bonus;
+  return state.vipDays > 0 ? base * 2 : base;
+}
+
+function addLog(msg) {
+  const box = document.getElementById('logBox');
+  if (!box) return;
+  const time = new Date().toLocaleTimeString().slice(0, 5);
+  box.innerHTML = '<div><span style="color:#788066;">[' + time + ']</span> ' + msg + '</div>' + box.innerHTML;
+}
+
+function doTap() {
+  state.rub += getTapPower();
+  updateUI();
+}
+
+function switchTab(tab) {
+  ['garage', 'ussr', 'berlin', 'modules', 'bank'].forEach(function (t) {
+    const sec = document.getElementById('tab-' + t);
+    const btn = document.getElementById('nav-' + t);
+    if (sec) sec.classList.add('hidden');
+    if (btn) btn.classList.remove('active');
+  });
+  const sec = document.getElementById('tab-' + tab);
+  const btn = document.getElementById('nav-' + tab);
+  if (sec) sec.classList.remove('hidden');
+  if (btn) btn.classList.add('active');
+
+  if (tab === 'ussr') renderTree();
+  if (tab === 'berlin') initBattle();
+}
+
+function selectNation(nat) {
+  state.nation = (nat === 'germany') ? 'germany' : 'ussr';
+  const bU = document.getElementById('nat-btn-ussr');
+  const bG = document.getElementById('nat-btn-germany');
+  if (bU) bU.classList.toggle('active', state.nation === 'ussr');
+  if (bG) bG.classList.toggle('active', state.nation === 'germany');
+  renderTree();
+  saveGame();
+}
+
+function syncBattleTank() {
+  const t = getTank();
+  battle.maxHp = t.hp;
+  battle.playerHp = t.hp;
+  battle.tankId = t.id;
+}
+
+function renderTree() {
+  const list = (state.nation === 'germany') ? GERMANY_TANKS : USSR_TANKS;
+  const premBox = document.getElementById('premList');
+  const treeBox = document.getElementById('treeList');
+  premBox.innerHTML = '';
+  treeBox.innerHTML = '';
+
+  const premHeader = document.getElementById('premHeader');
+  const regHeader = document.getElementById('regHeader');
+  if (state.nation === 'germany') {
+    premHeader.textContent = 'ПРЕМИУМ БОЕВЫЕ МАШИНЫ ГЕРМАНИИ (ЗА ЗОЛОТО)';
+    regHeader.textContent = 'ОБЫЧНЫЕ БОЕВЫЕ МАШИНЫ ГЕРМАНИИ (I – XI УРОВНИ)';
+  } else {
+    premHeader.textContent = 'ПРЕМИУМ БОЕВЫЕ МАШИНЫ СССР (ЗА ЗОЛОТО)';
+    regHeader.textContent = 'ОБЫЧНЫЕ БОЕВЫЕ МАШИНЫ СССР (I – XI УРОВНИ)';
+  }
+
+  list.filter(t => t.prem).forEach(t => premBox.appendChild(makeTankCard(t)));
+
+  const romans = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+  for (let tier = 1; tier <= 11; tier++) {
+    const row = document.createElement('div');
+    row.className = 'tree-tier';
+    row.innerHTML = '<div class="tier-num">' + romans[tier] + '</div>';
+    const cards = document.createElement('div');
+    cards.className = 'tree-cards';
+    list.filter(t => !t.prem && t.tier === tier).forEach(t => cards.appendChild(makeTankCard(t)));
+    row.appendChild(cards);
+    treeBox.appendChild(row);
+  }
+}
+
+function makeTankCard(t) {
+  const isOwned = state.owned.indexOf(t.id) !== -1;
+  const isSel = state.activeTank === t.id;
+  const div = document.createElement('div');
+  div.className = 'tank-node' + (t.prem ? ' prem' : '') + (isOwned ? ' owned' : '') + (isSel ? ' selected' : '');
+  const priceTxt = isSel ? '<span style="color:#f5c342;">[ВЫБРАН В БОЙ]</span>'
+    : isOwned ? '<span style="color:#9be370;">[В АНГАРЕ]</span>'
+    : (t.prem ? '<span class="gold-txt">' + t.cost + ' ЗО</span>'
+              : '<span class="rub-txt">' + t.cost.toLocaleString() + ' ₽</span>');
+  div.innerHTML =
+    '<div class="tank-name">' + t.name + '</div>' +
+    '<div class="tank-stats">Урон: <b>' + t.dmg + '</b> | КД: <b>' + t.rld + 'с</b><br>HP: <b>' + t.hp + '</b> | Бонус: <b>+' + t.bonus + '₽</b></div>' +
+    '<div style="margin-top:3px;">' + priceTxt + '</div>';
+
+  div.onclick = function () {
+    if (isOwned) {
+      state.activeTank = t.id;
+      syncBattleTank();
+      addLog('Выбрана боевая машина: ' + t.name + ' (Урон ' + t.dmg + ', Броня ' + t.hp + ').');
+      renderTree(); updateUI(); saveGame();
+    } else if (t.prem) {
+      if (state.gold >= t.cost) {
+        state.gold -= t.cost;
+        state.owned.push(t.id);
+        state.activeTank = t.id;
+        syncBattleTank();
+        addLog('Приобретён премиум-танк: ' + t.name + ' за ' + t.cost + ' ЗО!');
+        renderTree(); updateUI(); saveGame();
+      } else alert('Недостаточно Золота (ЗО)!');
+    } else {
+      if (state.rub >= t.cost) {
+        state.rub -= t.cost;
+        state.owned.push(t.id);
+        state.activeTank = t.id;
+        syncBattleTank();
+        addLog('Исследован и куплен танк: ' + t.name + ' за ' + t.cost.toLocaleString() + ' ₽!');
+        renderTree(); updateUI(); saveGame();
+      } else alert('Недостаточно рублей в кошельке!');
+    }
+  };
+  return div;
+}
+
+function buyUpg() {
+  const cost = state.upgLvl * 50;
+  if (state.rub >= cost) {
+    state.rub -= cost;
+    state.upgLvl++;
+    addLog('Приводы наводки улучшены до ур. ' + state.upgLvl + '!');
+    updateUI(); saveGame();
+  } else alert('Недостаточно рублей!');
+}
+
+function exchangeGold() {
+  if (state.gold >= 10) {
+    state.gold -= 10;
+    state.goldBonus += 1;
+    addLog('Обменено 10 ЗО на +1 ₽ к базовому доходу!');
+    updateUI(); saveGame();
+  } else alert('Нужно минимум 10 Золота!');
+}
+
+function buyVip() {
+  if (state.cardBal >= 499) {
+    state.cardBal -= 499;
+    state.vipDays += 7;
+    addLog('Активирован VIP-аккаунт на 7 дней (доход x2)!');
+    updateUI(); saveGame();
+  } else alert('Недостаточно средств на виртуальной карте!');
+}
+
+function buyGoldPack() {
+  if (state.cardBal >= 299) {
+    state.cardBal -= 299;
+    state.gold += 150;
+    addLog('На счёт зачислено +150 Золота!');
+    updateUI(); saveGame();
+  } else alert('Недостаточно средств на виртуальной карте!');
+}
+
+function topupCard(amt) {
+  state.cardBal += amt;
+  addLog('Виртуальная карта пополнена на +' + amt + ' ₽.');
+  updateUI(); saveGame();
+}
+
+function withdrawToCard() {
+  if (state.rub <= 0) return;
+  const amt = state.rub;
+  state.cardBal += amt;
+  state.rub = 0;
+  addLog('Переведено ' + amt.toLocaleString() + ' ₽ из кошелька на виртуальную карту.');
+  updateUI(); saveGame();
+}
+
+function updateUI() {
+  const t = getTank();
+  const p = getTapPower();
+  document.getElementById('uiNick').textContent = state.nick || 'Гость';
+  document.getElementById('uiVipBadge').textContent = state.vipDays > 0 ? '[VIP 2x]' : '';
+  document.getElementById('uiRub').textContent = state.rub.toLocaleString() + ' ₽';
+  document.getElementById('uiCardBal').textContent = state.cardBal.toLocaleString() + ' ₽';
+  document.getElementById('uiGold').textContent = state.gold + ' ЗО';
+  document.getElementById('uiVipDays').textContent = state.vipDays + ' дн.';
+  document.getElementById('uiKillsTop').textContent = state.kills || 0;
+
+  document.getElementById('uiActiveTankTop').textContent = 'Танк: ' + t.name + ' (' + (t.prem ? 'Прем' : t.tier + ' ур.') + ')';
+  document.getElementById('uiTapPower').textContent = p.toLocaleString() + ' ₽';
+  document.getElementById('btnTapVal').textContent = p.toLocaleString();
+  document.getElementById('uiTankDmg').textContent = t.dmg;
+  document.getElementById('uiTankRld').textContent = t.rld.toFixed(2) + ' с';
+  document.getElementById('uiTankHp').textContent = t.hp + ' HP';
+
+  document.getElementById('upgLvl').textContent = state.upgLvl;
+  document.getElementById('upgCost').textContent = state.upgLvl * 50;
+
+  document.getElementById('cardNumShow').textContent = state.card;
+  document.getElementById('cardHolderShow').textContent = state.nick;
+  document.getElementById('cardBalBig').textContent = state.cardBal.toLocaleString() + ' ₽';
+}
+
+// ================== БОЕВАЯ МИНИ-ИГРА ==================
+function initBattle() {
+  const t = getTank();
+  battle.maxHp = t.hp;
+
+  if (!battle.active || battle.playerHp <= 0 || battle.tankId !== t.id) {
+    if (battle.tankId !== t.id) {
+      battle.tankId = t.id;
+      battle.playerHp = t.hp;
+    }
+    if (!battle.active || battle.playerHp <= 0) {
+      battle.playerHp = t.hp;
+      battle.wave = 1;
+      battle.enemies = [];
+      battle.explosions = [];
+      battle.ammoExplosions = [];
+      battle.floatingTexts = [];
+      battle.debris = [];
+      battle.tracers = [];
+      spawnWave();
+    }
+  }
+
+  if (battle.playerHp > battle.maxHp) battle.playerHp = battle.maxHp;
+
+  battle.active = true;
+  document.getElementById('battleTankLabel').textContent = 'Ваш танк: ' + t.name + ' (Урон: ' + t.dmg + ', КД: ' + t.rld + 'с)';
+  updateMapUI();
+}
+
+function updateMapUI() {
+  const map = MAPS[battle.map] || MAPS.berlin;
+  const title = document.getElementById('battleMapTitle');
+  if (title) title.textContent = map.name;
+
+  const btns = { berlin: 'map-btn-berlin', moscow: 'map-btn-moscow', elkartfag: 'map-btn-elkartfag' };
+  Object.keys(btns).forEach(function (k) {
+    const b = document.getElementById(btns[k]);
+    if (b) b.classList.toggle('active', battle.map === k);
+  });
+}
+
+function selectMap(mapKey) {
+  if (!MAPS[mapKey]) return;
+  if (battle.map === mapKey) { updateMapUI(); return; }
+  battle.map = mapKey;
+  battle.wave = 1;
+  battle.enemies = [];
+  battle.explosions = [];
+  battle.ammoExplosions = [];
+  battle.floatingTexts = [];
+  battle.debris = [];
+  battle.tracers = [];
+  const t = getTank();
+  battle.playerHp = t.hp;
+  battle.maxHp = t.hp;
+  spawnWave();
+  updateMapUI();
+  addLog('Дислокация изменена: ' + MAPS[mapKey].name + '. Волна 1.');
+}
+
+function toggleAmmo() {
+  battle.apcr = !battle.apcr;
+  document.getElementById('btnAmmo').textContent = battle.apcr ? 'Снаряд: Подкал. (2x / 2 ЗО)' : 'Снаряд: ББ';
+}
+
+function repairBattle() {
+  if (state.rub >= 50 && battle.playerHp < battle.maxHp) {
+    state.rub -= 50;
+    battle.playerHp = battle.maxHp;
+    updateUI();
+  }
+}
+
+function artStrike() {
+  if (battle.enemies.length === 0) return;
+  if (state.gold < 5) { alert('Нужно 5 Золота!'); return; }
+  state.gold -= 5;
+  battle.enemies.forEach(e => {
+    const rack = Math.random() < 0.45;
+    if (rack) {
+      triggerAmmoRack(e);
+      e.hp = 0;
+    } else {
+      e.hp -= 250;
+      battle.explosions.push({ x: e.x, y: e.y, r: 10, maxR: 55 });
+    }
+  });
+  checkDeadEnemies();
+  updateUI();
+}
+
+function triggerAmmoRack(en) {
+  battle.ammoExplosions.push({
+    x: en.x, y: en.y - 6,
+    r: 8, maxR: 95, life: 1,
+    turretVx: (Math.random() - 0.5) * 3,
+    turretVy: -4.5 - Math.random() * 2.5,
+    turretRot: 0,
+    turretRotSpd: (Math.random() - 0.5) * 0.25,
+    turretY: 0
+  });
+  battle.floatingTexts.push({
+    text: 'ВЗРЫВ БОЕКОМПЛЕКТА!',
+    x: en.x, y: en.y - 30, life: 1.3, maxLife: 1.3, vy: -0.55
+  });
+  battle.screenFlash = Math.min(1, battle.screenFlash + 0.65);
+  battle.shake = Math.max(battle.shake, 10);
+
+  for (let i = 0; i < 26; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 1.5 + Math.random() * 5;
+    battle.debris.push({
+      x: en.x, y: en.y - 4,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp - 2.5,
+      size: 2 + Math.random() * 4,
+      color: Math.random() < 0.55 ? '#ffcf4d' : (Math.random() < 0.5 ? '#ff6a1e' : '#2a2620'),
+      life: 1
+    });
+  }
+}
+
+function spawnWave() {
+  const map = MAPS[battle.map] || MAPS.berlin;
+  const types = ENEMY_TYPES[battle.map] || ENEMY_TYPES.berlin;
+  const count = Math.min(2 + Math.floor(battle.wave / 2), 5);
+  const hpMult = (map.enemyHpMult || 1) * (1 + battle.wave * 0.15);
+
+  for (let i = 0; i < count; i++) {
+    const tp = types[Math.min(types.length - 1, Math.floor(Math.random() * (1 + battle.wave / 2)))];
+    const hp = Math.round(tp.hp * hpMult);
+    battle.enemies.push({
+      name: tp.name, hp: hp, maxHp: hp, spd: tp.spd, w: tp.w, h: tp.h,
+      rewR: tp.rewR, rewG: tp.rewG, color: tp.color,
+      x: 80 + Math.random() * 500, y: 210 + i * 36,
+      dir: Math.random() < 0.5 ? 1 : -1, aim: 0,
+      hitFlash: 0, wobble: 0
+    });
+  }
+}
+
+canvas.addEventListener('mousemove', function (e) {
+  const rect = canvas.getBoundingClientRect();
+  battle.mouseX = (e.clientX - rect.left) * (canvas.width / rect.width);
+  battle.mouseY = (e.clientY - rect.top) * (canvas.height / rect.height);
+});
+
+canvas.addEventListener('click', function (e) {
+  if (!battle.active || battle.playerHp <= 0) return;
+  const rect = canvas.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+  const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+  battle.mouseX = mx; battle.mouseY = my;
+
+  const t = getTank();
+  const now = performance.now();
+  if ((now - battle.lastShot) / 1000 < t.rld) return;
+
+  let mult = 1;
+  if (battle.apcr) {
+    if (state.gold >= 2) { state.gold -= 2; mult = 2; }
+    else {
+      battle.apcr = false;
+      document.getElementById('btnAmmo').textContent = 'Снаряд: ББ';
+    }
+  }
+  battle.lastShot = now;
+  battle.muzzleFlash = 1;
+  battle.tracers.push({ x1: 330, y1: 398, x2: mx, y2: my, life: 1 });
+  battle.explosions.push({ x: mx, y: my, r: 4, maxR: 28 });
+
+  for (let i = battle.enemies.length - 1; i >= 0; i--) {
+    const en = battle.enemies[i];
+    if (mx >= en.x - en.w / 2 && mx <= en.x + en.w / 2 && my >= en.y - en.h / 2 && my <= en.y + en.h / 2) {
+      const turretHit = my < en.y - 2;
+      const isCrit = turretHit || Math.random() < 0.2;
+
+      // Шанс взрыва боекомплекта (выше при попадании в башню и низком HP)
+      let rackChance = 0.14;
+      if (turretHit) rackChance += 0.22;
+      if (en.hp / en.maxHp < 0.45) rackChance += 0.18;
+      if (battle.apcr) rackChance += 0.10;
+      const ammoRack = Math.random() < rackChance;
+
+      if (ammoRack) {
+        const dmg = Math.max(Math.round(t.dmg * mult * 2.4), Math.round(en.maxHp * 0.75));
+        en.hp -= dmg;
+        en.aim = 0;
+        en.hitFlash = 0.4;
+        triggerAmmoRack(en);
+        addLog('ВЗРЫВ БОЕКОМПЛЕКТА! ' + en.name + ' детонировал (-' + dmg + ' HP).');
+      } else {
+        const dmg = Math.round(t.dmg * mult * (isCrit ? 1.35 : 1));
+        en.hp -= dmg;
+        en.hitFlash = 0.2;
+        if (turretHit) en.aim = Math.max(0, en.aim - 45);
+        battle.explosions.push({ x: mx, y: my, r: 8, maxR: 42 });
+      }
+      break;
+    }
+  }
+  checkDeadEnemies();
+  updateUI();
+});
+
+function checkDeadEnemies() {
+  const vipMult = state.vipDays > 0 ? 2 : 1;
+  const rewardMult = (MAPS[battle.map] || MAPS.berlin).rewardMult;
+  for (let i = battle.enemies.length - 1; i >= 0; i--) {
+    const en = battle.enemies[i];
+    if (en.hp <= 0) {
+      state.rub += Math.round(en.rewR * vipMult * rewardMult);
+      state.gold += en.rewG;
+      state.kills = (state.kills || 0) + 1;
+      battle.explosions.push({ x: en.x, y: en.y, r: 12, maxR: 60 });
+      battle.enemies.splice(i, 1);
+    }
+  }
+  if (battle.enemies.length === 0) {
+    battle.wave++;
+    spawnWave();
+  }
+}
+
+// ================== ФОНЫ КАРТ ==================
+function drawBerlinBg() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 210);
+  sky.addColorStop(0, '#1a1512');
+  sky.addColorStop(0.45, '#3d2a1f');
+  sky.addColorStop(0.8, '#8a4a2a');
+  sky.addColorStop(1, '#c66a35');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 660, 210);
+
+  const t = performance.now() / 1000;
+  for (let i = 0; i < 3; i++) {
+    const sx = 110 + i * 180;
+    const sh = 120 + Math.sin(t + i) * 18;
+    ctx.fillStyle = 'rgba(55, 45, 40, 0.55)';
+    ctx.beginPath();
+    ctx.moveTo(sx - 24, 130);
+    ctx.quadraticCurveTo(sx - 34, 130 - sh * 0.6, sx - 14, 130 - sh);
+    ctx.quadraticCurveTo(sx + 4, 130 - sh * 0.8, sx + 14, 130 - sh * 0.9);
+    ctx.quadraticCurveTo(sx + 30, 130 - sh * 0.5, sx + 22, 130);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  ctx.fillStyle = '#1e1a16';
+  ctx.fillRect(0, 130, 120, 80);
+  ctx.fillRect(560, 120, 100, 90);
+  ctx.fillRect(40, 105, 30, 25);
+  ctx.fillRect(590, 95, 28, 25);
+
+  ctx.fillStyle = '#2a2520';
+  ctx.fillRect(150, 90, 360, 120);
+  for (let x = 168; x <= 492; x += 30) {
+    ctx.fillStyle = '#3a332c';
+    ctx.fillRect(x, 100, 12, 110);
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillRect(x + 9, 100, 3, 110);
+  }
+  ctx.fillStyle = '#0d0b09';
+  for (let x = 190; x <= 470; x += 30) {
+    for (let y = 118; y <= 178; y += 30) ctx.fillRect(x, y, 9, 14);
+  }
+
+  ctx.fillStyle = '#2a2520';
+  ctx.beginPath(); ctx.arc(330, 90, 55, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#15120f';
+  ctx.beginPath(); ctx.arc(330, 90, 40, Math.PI, 0); ctx.fill();
+  ctx.fillStyle = '#3d2a1f';
+  ctx.beginPath();
+  ctx.moveTo(305, 62); ctx.lineTo(330, 55); ctx.lineTo(355, 68);
+  ctx.lineTo(340, 92); ctx.lineTo(310, 88); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = '#3d3830';
+  ctx.fillRect(150, 198, 360, 14);
+
+  const grd = ctx.createLinearGradient(0, 210, 0, 400);
+  grd.addColorStop(0, '#4a4238');
+  grd.addColorStop(1, '#282320');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 210, 660, 190);
+
+  for (let y = 220; y < 400; y += 22) {
+    const depth = (y - 210) / 190;
+    const cellW = 26 + depth * 18;
+    const offset = ((y / 22) % 2) * (cellW / 2);
+    for (let x = -20 + offset; x < 660; x += cellW) {
+      ctx.fillStyle = 'rgba(0,0,0,0.18)';
+      ctx.fillRect(x, y, cellW - 4, 18);
+      ctx.fillStyle = 'rgba(255,255,255,0.04)';
+      ctx.fillRect(x, y, cellW - 4, 2);
+    }
+  }
+
+  ctx.fillStyle = '#1a1612';
+  [[80, 260, 18], [560, 290, 22], [200, 360, 14], [480, 340, 12]].forEach(function (r) {
+    ctx.beginPath(); ctx.arc(r[0], r[1], r[2], 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = 'rgba(120, 70, 50, 0.6)';
+  for (let i = 0; i < 14; i++) ctx.fillRect(40 + i * 42 + (i % 3) * 7, 300 + (i % 4) * 12, 6, 4);
+
+  ctx.strokeStyle = '#141210'; ctx.lineWidth = 3;
+  [70, 590].forEach(function (hx) {
+    ctx.beginPath();
+    ctx.moveTo(hx - 14, 235); ctx.lineTo(hx + 14, 265);
+    ctx.moveTo(hx + 14, 235); ctx.lineTo(hx - 14, 265);
+    ctx.moveTo(hx, 228); ctx.lineTo(hx, 272);
+    ctx.stroke();
+  });
+
+  ctx.fillStyle = 'rgba(20, 15, 10, 0.7)';
+  ctx.beginPath(); ctx.ellipse(260, 300, 26, 9, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(430, 250, 20, 7, 0, 0, Math.PI * 2); ctx.fill();
+}
+
+function drawMoscowBg() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 210);
+  sky.addColorStop(0, '#1a1c25');
+  sky.addColorStop(0.55, '#3a4050');
+  sky.addColorStop(1, '#7a7d8a');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 660, 210);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.6)';
+  for (let i = 0; i < 30; i++) ctx.fillRect((i * 97) % 660, (i * 41) % 100, 1.5, 1.5);
+
+  ctx.fillStyle = '#5a2018';
+  ctx.fillRect(60, 120, 40, 60);
+  ctx.fillRect(580, 110, 40, 70);
+  ctx.fillStyle = '#2e5a2e';
+  ctx.beginPath(); ctx.moveTo(55, 120); ctx.lineTo(80, 95); ctx.lineTo(105, 120); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(575, 110); ctx.lineTo(600, 85); ctx.lineTo(625, 110); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = '#7a3028';
+  ctx.fillRect(0, 140, 660, 72);
+  ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 1;
+  for (let y = 148; y < 212; y += 8) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(660, y); ctx.stroke(); }
+  ctx.fillStyle = '#8a3a30';
+  for (let x = 0; x < 660; x += 26) ctx.fillRect(x, 132, 18, 12);
+  ctx.fillStyle = 'rgba(0,0,0,0.25)';
+  for (let x = 0; x < 660; x += 26) ctx.fillRect(x + 18, 132, 4, 12);
+
+  const tx = 330;
+  ctx.fillStyle = '#8a3a30'; ctx.fillRect(tx - 34, 28, 68, 104);
+  ctx.fillStyle = 'rgba(0,0,0,0.2)'; ctx.fillRect(tx + 20, 28, 14, 104);
+  ctx.fillStyle = '#7a3028'; ctx.fillRect(tx - 26, 8, 52, 24);
+
+  ctx.fillStyle = '#f0e8d0'; ctx.beginPath(); ctx.arc(tx, 56, 15, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#1a0e0a'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(tx, 56, 15, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx, 56); ctx.lineTo(tx, 46); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx, 56); ctx.lineTo(tx + 9, 60); ctx.stroke();
+  for (let i = 0; i < 12; i++) {
+    const a = i * Math.PI / 6;
+    ctx.beginPath();
+    ctx.moveTo(tx + Math.cos(a) * 12, 56 + Math.sin(a) * 12);
+    ctx.lineTo(tx + Math.cos(a) * 14, 56 + Math.sin(a) * 14);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = '#2e5a2e';
+  ctx.beginPath(); ctx.moveTo(tx - 28, 8); ctx.lineTo(tx, -18); ctx.lineTo(tx + 28, 8); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.25)';
+  ctx.beginPath(); ctx.moveTo(tx - 28, 8); ctx.lineTo(tx, -18); ctx.lineTo(tx - 4, 8); ctx.closePath(); ctx.fill();
+
+  ctx.fillStyle = '#e53935';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const ang = -Math.PI / 2 + i * Math.PI / 5;
+    const r = i % 2 === 0 ? 10 : 4.5;
+    const px = tx + Math.cos(ang) * r;
+    const py = -22 + Math.sin(ang) * r;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath(); ctx.fill();
+
+  const domes = [
+    { x: 100, y: 140, r: 30, c: '#c0392b' },
+    { x: 155, y: 122, r: 26, c: '#2e86c1' },
+    { x: 205, y: 145, r: 24, c: '#e6b800' },
+    { x: 60,  y: 158, r: 18, c: '#27ae60' }
+  ];
+  domes.forEach(function (d) {
+    ctx.fillStyle = d.c;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, Math.PI, 0); ctx.fill();
+    ctx.fillStyle = '#d4a017'; ctx.fillRect(d.x - 2, d.y - d.r - 14, 4, 14);
+    ctx.beginPath(); ctx.arc(d.x, d.y - d.r - 14, 3, 0, Math.PI * 2); ctx.fill();
+  });
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  domes.forEach(function (d) {
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, Math.PI * 1.15, Math.PI * 1.85); ctx.fill();
+  });
+
+  const grd = ctx.createLinearGradient(0, 210, 0, 400);
+  grd.addColorStop(0, '#d8e0e8');
+  grd.addColorStop(1, '#9098a8');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 210, 660, 190);
+
+  ctx.strokeStyle = 'rgba(90, 95, 110, 0.55)'; ctx.lineWidth = 2;
+  for (let y = 232; y < 400; y += 28) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(660, y + 4); ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(40, 50, 80, 0.25)';
+  for (let i = 0; i < 6; i++) {
+    ctx.beginPath(); ctx.ellipse(60 + i * 110, 300 + (i % 3) * 20, 40, 10, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const t = performance.now() / 1000;
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  for (let i = 0; i < 60; i++) {
+    const sx = (i * 61 + t * 40 * (i % 3 + 1)) % 660;
+    const sy = (i * 37 + t * 70) % 400;
+    ctx.beginPath(); ctx.arc(sx, sy, 1.4 + (i % 3) * 0.4, 0, Math.PI * 2); ctx.fill();
+  }
+
+  ctx.strokeStyle = '#2a2f38'; ctx.lineWidth = 3;
+  [70, 590].forEach(function (hx) {
+    ctx.beginPath();
+    ctx.moveTo(hx - 14, 238); ctx.lineTo(hx + 14, 268);
+    ctx.moveTo(hx + 14, 238); ctx.lineTo(hx - 14, 268);
+    ctx.moveTo(hx, 230); ctx.lineTo(hx, 275);
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(hx, 232, 4, Math.PI, 0); ctx.fill();
+  });
+}
+
+function drawElkartfagBg() {
+  const sky = ctx.createLinearGradient(0, 0, 0, 210);
+  sky.addColorStop(0, '#1e3a5a');
+  sky.addColorStop(0.45, '#8a6a4a');
+  sky.addColorStop(0.8, '#d89a50');
+  sky.addColorStop(1, '#e8b868');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, 660, 210);
+
+  const sun = ctx.createRadialGradient(520, 80, 4, 520, 80, 60);
+  sun.addColorStop(0, 'rgba(255,240,200,1)');
+  sun.addColorStop(0.4, 'rgba(255,200,110,0.9)');
+  sun.addColorStop(1, 'rgba(255,160,60,0)');
+  ctx.fillStyle = sun;
+  ctx.beginPath(); ctx.arc(520, 80, 60, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#b08048';
+  ctx.beginPath();
+  ctx.moveTo(0, 170);
+  ctx.quadraticCurveTo(140, 120, 280, 160);
+  ctx.quadraticCurveTo(420, 195, 560, 150);
+  ctx.quadraticCurveTo(620, 132, 660, 150);
+  ctx.lineTo(660, 210); ctx.lineTo(0, 210); ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#c8964e';
+  ctx.beginPath();
+  ctx.moveTo(0, 190);
+  ctx.quadraticCurveTo(180, 150, 330, 180);
+  ctx.quadraticCurveTo(480, 205, 660, 170);
+  ctx.lineTo(660, 210); ctx.lineTo(0, 210); ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#8a6a44';
+  ctx.fillRect(80, 110, 18, 80);
+  ctx.fillRect(130, 120, 18, 70);
+  ctx.fillRect(100, 100, 50, 12);
+
+  ctx.fillStyle = '#8a6a44';
+  ctx.fillRect(560, 120, 14, 70);
+  ctx.fillRect(610, 118, 14, 72);
+  ctx.beginPath();
+  ctx.arc(590, 120, 26, Math.PI, 0);
+  ctx.lineWidth = 12;
+  ctx.strokeStyle = '#8a6a44';
+  ctx.stroke();
+
+  function palm(x, baseY, h) {
+    ctx.strokeStyle = '#5a4020';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(x, baseY);
+    ctx.quadraticCurveTo(x - 8, baseY - h / 2, x, baseY - h);
+    ctx.stroke();
+    ctx.strokeStyle = '#3a6a2a';
+    ctx.lineWidth = 4;
+    for (let a = -2.4; a <= 0.6; a += 0.7) {
+      ctx.beginPath();
+      ctx.moveTo(x, baseY - h);
+      ctx.quadraticCurveTo(x + Math.cos(a) * 30, baseY - h - 18, x + Math.cos(a) * 46, baseY - h - 6);
+      ctx.stroke();
+    }
+  }
+  palm(40, 190, 90);
+  palm(630, 195, 85);
+
+  const grd = ctx.createLinearGradient(0, 210, 0, 400);
+  grd.addColorStop(0, '#e0b878');
+  grd.addColorStop(1, '#9a6e3a');
+  ctx.fillStyle = grd;
+  ctx.fillRect(0, 210, 660, 190);
+
+  ctx.strokeStyle = 'rgba(120,80,30,0.35)';
+  ctx.lineWidth = 1;
+  for (let y = 226; y < 400; y += 18) {
+    ctx.beginPath();
+    for (let x = 0; x <= 660; x += 30) {
+      const yy = y + Math.sin((x + y) * 0.06) * 3;
+      if (x === 0) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+    }
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = 'rgba(90,60,30,0.55)';
+  [[120, 300, 14], [320, 350, 10], [520, 280, 16], [430, 330, 8]].forEach(function (r) {
+    ctx.beginPath(); ctx.ellipse(r[0], r[1], r[2], r[2] * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+  });
+
+  ctx.fillStyle = '#b89860';
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath(); ctx.ellipse(70, 252 + i * 8, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(590, 248 + i * 8, 26, 7, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  const t = performance.now() / 1000;
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  for (let i = 0; i < 4; i++) {
+    const yy = 150 + i * 14 + Math.sin(t + i) * 2;
+    ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(660, yy + 2); ctx.stroke();
+  }
+}
+
+function shadeColor(hex, amt) {
+  const c = hex.replace('#', '');
+  let r = parseInt(c.substr(0, 2), 16);
+  let g = parseInt(c.substr(2, 2), 16);
+  let b = parseInt(c.substr(4, 2), 16);
+  r = Math.max(0, Math.min(255, r + amt));
+  g = Math.max(0, Math.min(255, g + amt));
+  b = Math.max(0, Math.min(255, b + amt));
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+
+function drawEnemies() {
+  const map = MAPS[battle.map] || MAPS.berlin;
+  const isMoscow = battle.map === 'moscow';
+  const isDesert = battle.map === 'elkartfag';
+
+  battle.enemies.forEach(function (en) {
+    if (en.hitFlash > 0) en.hitFlash -= 0.02;
+    en.x += en.spd * en.dir;
+    if (en.x < 60 || en.x > 600) en.dir *= -1;
+    en.aim += 0.28;
+    if (en.aim >= 100) {
+      en.aim = 0;
+      const dmg = Math.round((12 + battle.wave * 3) * (map.enemyDmgMult || 1));
+      battle.playerHp = Math.max(0, battle.playerHp - dmg);
+      battle.shake = Math.max(battle.shake, 5);
+      battle.explosions.push({ x: 330, y: 385, r: 10, maxR: 50 });
+    }
+
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(en.x, en.y + en.h / 2 + 6, en.w / 2 + 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = '#141414';
+    ctx.fillRect(en.x - en.w / 2, en.y + en.h / 2 - 4, en.w, 8);
+    ctx.fillStyle = '#333';
+    for (let i = -en.w / 2 + 4; i < en.w / 2 - 2; i += 8) ctx.fillRect(en.x + i, en.y + en.h / 2 - 3, 5, 6);
+
+    const hull = ctx.createLinearGradient(0, en.y - en.h / 2, 0, en.y + en.h / 2);
+    hull.addColorStop(0, en.color);
+    hull.addColorStop(1, shadeColor(en.color, -40));
+    ctx.fillStyle = hull;
+    ctx.fillRect(en.x - en.w / 2, en.y - 4, en.w, en.h / 2 + 2);
+
+    ctx.fillStyle = isMoscow ? shadeColor(en.color, 15) : (isDesert ? shadeColor(en.color, 10) : '#3b3e37');
+    ctx.fillRect(en.x - en.w * 0.26, en.y - en.h / 2, en.w * 0.52, en.h / 2 - 2);
+
+    ctx.fillStyle = shadeColor(en.color, -30);
+    ctx.fillRect(en.x - en.w * 0.16, en.y - en.h / 2 + 2, en.w * 0.32, 4);
+
+    ctx.fillStyle = '#1e1e1e';
+    if (en.dir > 0) ctx.fillRect(en.x + en.w * 0.26, en.y - en.h / 2 + 6, en.w * 0.34, 4);
+    else ctx.fillRect(en.x - en.w * 0.6, en.y - en.h / 2 + 6, en.w * 0.34, 4);
+
+    if (isMoscow) {
+      ctx.fillStyle = 'rgba(255,255,255,0.6)';
+      ctx.fillRect(en.x - en.w * 0.2, en.y - en.h / 2 + 4, en.w * 0.15, 4);
+      ctx.fillRect(en.x + en.w * 0.05, en.y - en.h / 2 + 4, en.w * 0.15, 4);
+      ctx.fillRect(en.x - en.w / 2 + 4, en.y + 2, en.w * 0.2, 3);
+    }
+
+    if (isDesert) {
+      ctx.fillStyle = 'rgba(90,60,20,0.5)';
+      ctx.fillRect(en.x - en.w * 0.2, en.y - en.h / 2 + 4, en.w * 0.25, 4);
+      ctx.fillRect(en.x + en.w * 0.1, en.y - en.h / 2 + 4, en.w * 0.15, 4);
+      ctx.fillRect(en.x - en.w / 2 + 4, en.y + 2, en.w * 0.22, 3);
+    }
+
+    if (en.hitFlash > 0) {
+      ctx.fillStyle = 'rgba(255,255,255,' + (en.hitFlash * 1.8) + ')';
+      ctx.fillRect(en.x - en.w / 2, en.y - en.h / 2 - 2, en.w, en.h + 4);
+    }
+
+    ctx.fillStyle = '#000';
+    ctx.fillRect(en.x - 28, en.y - en.h / 2 - 14, 56, 5);
+    ctx.fillStyle = '#e53935';
+    ctx.fillRect(en.x - 28, en.y - en.h / 2 - 14, 56 * Math.max(0, en.hp / en.maxHp), 5);
+    ctx.strokeStyle = '#666'; ctx.lineWidth = 1;
+    ctx.strokeRect(en.x - 28, en.y - en.h / 2 - 14, 56, 5);
+
+    ctx.font = 'bold 9px Tahoma'; ctx.textAlign = 'center';
+    ctx.fillStyle = isMoscow ? '#cfe6ff' : (isDesert ? '#ffe0a0' : '#ffb8a8');
+    ctx.fillText(en.name, en.x, en.y - en.h / 2 - 18);
+
+    if (en.aim > 50) {
+      ctx.strokeStyle = 'rgba(255, 70, 50, ' + ((en.aim - 50) / 50) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(en.x, en.y, 26, 0, Math.PI * 2); ctx.stroke();
+    }
+  });
+}
+
+function drawEffects() {
+  // Трассы
+  for (let i = battle.tracers.length - 1; i >= 0; i--) {
+    const tr = battle.tracers[i];
+    ctx.save(); ctx.globalAlpha = tr.life;
+    const g = ctx.createLinearGradient(tr.x1, tr.y1, tr.x2, tr.y2);
+    g.addColorStop(0, 'rgba(255,220,120,0.1)');
+    g.addColorStop(1, 'rgba(255,240,180,0.95)');
+    ctx.strokeStyle = g; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(tr.x1, tr.y1); ctx.lineTo(tr.x2, tr.y2); ctx.stroke();
+    ctx.restore();
+    tr.life -= 0.1;
+    if (tr.life <= 0) battle.tracers.splice(i, 1);
+  }
+
+  // Вспышка дула
+  if (battle.muzzleFlash > 0) {
+    ctx.save(); ctx.globalAlpha = battle.muzzleFlash;
+    const mg = ctx.createRadialGradient(330, 398, 2, 330, 398, 40);
+    mg.addColorStop(0, 'rgba(255,255,210,1)');
+    mg.addColorStop(0.4, 'rgba(255,200,60,0.9)');
+    mg.addColorStop(1, 'rgba(255,120,20,0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(330, 398, 40, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    battle.muzzleFlash -= 0.14;
+    if (battle.muzzleFlash < 0) battle.muzzleFlash = 0;
+  }
+
+  // Взрывы обычные
+  for (let i = battle.explosions.length - 1; i >= 0; i--) {
+    const ex = battle.explosions[i];
+    ex.r += 3.5;
+    const a = Math.max(0, 1 - ex.r / ex.maxR);
+    const g = ctx.createRadialGradient(ex.x, ex.y, 1, ex.x, ex.y, ex.r);
+    g.addColorStop(0, 'rgba(255,255,220,' + a + ')');
+    g.addColorStop(0.4, 'rgba(255,180,40,' + (a * 0.9) + ')');
+    g.addColorStop(1, 'rgba(200,60,10,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(ex.x, ex.y, ex.r, 0, Math.PI * 2); ctx.fill();
+    if (ex.r >= ex.maxR) battle.explosions.splice(i, 1);
+  }
+
+  // ВЗРЫВЫ БОЕКОМПЛЕКТА (детонация)
+  for (let i = battle.ammoExplosions.length - 1; i >= 0; i--) {
+    const ax = battle.ammoExplosions[i];
+    ax.r += 4.5;
+    ax.life -= 0.018;
+    const a = Math.max(0, ax.life);
+
+    // Ударная волна (кольцо)
+    if (ax.r < ax.maxR) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,240,180,' + (a * 0.85) + ')';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(ax.x, ax.y, ax.r * 1.15, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Огненный шар
+    const g = ctx.createRadialGradient(ax.x, ax.y, 2, ax.x, ax.y, ax.r);
+    g.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+    g.addColorStop(0.25, 'rgba(255,235,130,' + (a * 0.95) + ')');
+    g.addColorStop(
